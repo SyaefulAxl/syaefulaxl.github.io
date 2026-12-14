@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<title>{{ page.title | default: site.title }}</title>
+{% include meta.html %}
+<link rel="stylesheet" href="/assets/css/style.css">
+</head><body>
+<header class="site-header"><nav>
+{% for item in site.data.navigation %}<a href="{{ item.url }}">{{ item.title }}</a>{% endfor %}
+</nav></header>
+<main>{{ content }}</main>
+<footer><p>{{ site.data.person.name }} · {{ site.data.person.location }} · <a href="mailto:{{ site.data.person.email }}">{{ site.data.person.email }}</a></p></footer>
+</body></html>
