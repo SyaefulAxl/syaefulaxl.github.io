@@ -1,0 +1,16 @@
+title: Syaeful Aziz Zulkifli
+description: IT Manager — AI automation, business platforms and IT operations. Open to remote work with international clients.
+url: "https://syaefulaxl.github.io"
+baseurl: ""
+author:
+  name: Syaeful Aziz Zulkifli
+  email: profsyaeful@gmail.com
+markdown: kramdown
+permalink: /blog/:year/:month/:day/:title/
+plugins:
+  - jekyll-feed
+  - jekyll-sitemap
+  - jekyll-seo-tag
+exclude:
+  - README.md
+  - LICENSE.txt
