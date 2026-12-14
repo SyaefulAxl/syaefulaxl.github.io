@@ -11,7 +11,7 @@
 <meta property="og:site_name" content="Syaeful Aziz Zulkifli">
 <meta property="og:description" content="IT Manager open to remote work with international clients. I manage and develop apps to help companies grow.">
 <meta name="twitter:card" content="summary">
-<link rel="canonical" href="https://syaefulaxl.github.io/"><style>
+<link rel="canonical" href="https://syaefulaxl.github.io/"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Caveat:wght@500;700&display=swap" rel="stylesheet"><style>
 :root{--bg:#070708;--panel:#101013;--panel2:#16161a;--txt:#f5f5f5;--mut:#a3a3a3;--dim:#737373;--line:#232329;--amber:#f2b705;--amber2:#ffd75e;--darkamber:#2e2403}
 [data-theme=light]{--bg:#fbfaf7;--panel:#fff;--panel2:#f4f1e8;--txt:#17181c;--mut:#55585f;--dim:#7a7d84;--line:#e5e0d0;--darkamber:#fff3c4}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.55;transition:.25s;overflow-x:hidden}
@@ -53,7 +53,7 @@ h2 .grad{text-decoration:underline;text-decoration-color:var(--amber);text-decor
 .t1{background:linear-gradient(135deg,#17181c,#6b5500)}.t2{background:linear-gradient(135deg,#232329,#8a6a00)}
 .center{text-align:center;margin-top:44px}
 .interlude{border:1px solid var(--line);border-radius:18px;padding:64px 30px;text-align:center;position:relative}
-.script{font-family:"Segoe Script","Bradley Hand",cursive;font-weight:400}
+.script{font-family:Caveat,cursive;font-weight:400}
 .hollow{color:transparent;-webkit-text-stroke:1.5px var(--txt)}
 .interlude h2{font-size:clamp(2.8rem,6vw,4.6rem)}
 .tiltgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:54px}
@@ -91,8 +91,22 @@ footer{border-top:1px solid var(--line);margin-top:120px}
 .brand{font-size:29px;font-weight:800}.foot p{color:var(--mut)}
 .copy{max-width:1320px;margin:auto;padding:0 28px 44px;color:var(--dim);font-size:14px}
 @media(max-width:900px){.hero,.proj,.proj.flip{grid-template-columns:1fr}.postrow{grid-template-columns:1fr}.tiltgrid,.words{grid-template-columns:1fr}.foot{grid-template-columns:1fr 1fr}nav{gap:16px;padding:12px 16px;max-width:94vw;overflow:auto}}
+
+.hatch{background-image:repeating-linear-gradient(45deg,var(--line) 0 1px,transparent 1px 7px);width:340px;height:90px;opacity:.35;border-radius:12px;margin-bottom:-60px}
+.doodle{color:var(--amber);font-family:Caveat,cursive;font-size:26px;transform:rotate(-4deg);display:inline-block}
+.reveal{opacity:0;transform:translateY(26px);transition:.7s ease}.reveal.in{opacity:1;transform:none}
+.mega{display:none;position:fixed;top:96px;left:50%;transform:translateX(-50%);width:min(1240px,94vw);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;z-index:49;grid-template-columns:repeat(3,1fr) 1.1fr;gap:16px}
+.mega.open{display:grid}
+.tile{height:170px;border-radius:12px;display:flex;align-items:flex-end;padding:16px;font-weight:800;color:#fff;text-decoration:none}
+.mrow{display:block;background:var(--panel2);border-radius:12px;padding:15px 18px;margin-bottom:10px;text-decoration:none;font-weight:650}
+.mrow:hover,.tile:hover{outline:1px solid var(--amber)}
+.wire{width:100%;max-width:520px;margin:auto}
+@media(max-width:900px){.mega{grid-template-columns:1fr}}
 </style></head><body>
-<nav><a class="active" href="/">Home</a><a href="/blog/">Blog</a><a href="#projects">Projects</a><a href="/about/">About</a><span class="sep"></span><a href="https://github.com/SyaefulAxl" style="color:var(--mut)">GitHub</a><button id="themeToggle" aria-label="Toggle theme">☀️</button></nav>
+<nav><a class="active" href="/">Home</a><a href="/blog/">Blog</a><a href="#projects">Projects</a><a href="/about/">About</a><span class="sep"></span><a href="#" id="moreBtn" style="color:var(--mut)">More ▾</a><button id="themeToggle" aria-label="Toggle theme">☀️</button></nav>
+<div class="mega" id="mega">
+<a class="tile t1" href="/blog/">Blog</a><a class="tile t2" href="#projects">Projects</a><a class="tile t1" href="/about/">About</a>
+<div><a class="mrow" href="https://github.com/SyaefulAxl">🐙 GitHub</a><a class="mrow" href="https://www.linkedin.com/in/syaefulaxl/">💼 LinkedIn</a><a class="mrow" href="https://linktr.ee/profsyaeful">🌳 Linktree</a><a class="mrow" href="https://wa.me/6285871353797">💬 WhatsApp</a></div></div>
 <main>
 <header class="hero"><div>
 <span class="badge"><span class="dot"></span> Open to remote work with international clients</span>
@@ -103,10 +117,14 @@ footer{border-top:1px solid var(--line);margin-top:120px}
 <div class="social"><a href="https://github.com/SyaefulAxl">GitHub</a><a href="https://www.linkedin.com/in/syaefulaxl/">LinkedIn</a><a href="https://linktr.ee/profsyaeful">Linktree</a><a href="mailto:profsyaeful@gmail.com">Email</a><a href="https://wa.me/6285871353797">WhatsApp</a></div>
 </div>
 <div class="visual"><img src="foto-syaef.jpg" alt="Syaeful Aziz Zulkifli">
-<span class="float f1">🤖 AI Agents</span><span class="float f2">💬 WhatsApp CRM</span><span class="float f3">hello world!</span></div>
+<span class="float f1">🤖 AI Agents</span><span class="float f2">💬 WhatsApp CRM</span><span class="float f3">hello world!</span>
+<svg class="wire" viewBox="0 0 520 180" fill="none" stroke="#3a3a42" stroke-width="1.2">
+<path d="M60 150 L260 60 L460 150 L260 175 Z"/><path d="M110 150 L260 85 L410 150"/><path d="M160 150 L260 108 L360 150"/>
+<rect x="225" y="18" width="70" height="46" rx="8"/><path d="M260 64 V108"/><circle cx="260" cy="40" r="12" stroke="#f2b705"/>
+<rect x="90" y="70" width="54" height="36" rx="8"/><rect x="376" y="70" width="54" height="36" rx="8"/></svg></div>
 </header>
 
-<section><div class="interlude">
+<section class="reveal"><div class="interlude">
 <h2><span class="script">Complex</span> Things<br>Made <span class="hollow">Simple</span></h2>
 <p class="sub" style="margin:auto">Work that took 4 hours now takes about 10 minutes. That's the whole philosophy.</p>
 <div class="tiltgrid">
@@ -115,22 +133,22 @@ footer{border-top:1px solid var(--line);margin-top:120px}
 <div class="tilt"><div class="big">Operate</div><p>IT operations, security, budget and vendors across countries.</p></div>
 </div></div></section>
 
-<section><div class="wm">Blog</div>
-<h2>Featured <span class="grad">Posts</span></h2>
+<section class="reveal"><div class="wm">Blog</div>
+<div class="hatch"></div><h2>Featured <span class="grad">Posts</span> <span class="doodle">start here ↴</span></h2>
 <div class="postrow"><div><span class="date">December 14, 2026</span>
 <h3><a href="/blog/2026/12/14/hello-open-source-world/">Hello, Open Source World</a></h3>
 <p>Why most of my production work lives in private repositories — and what I'll write about here instead.</p>
-<span class="meta"><b>◷</b> 3 min read</span></div>
+<span class="meta"><b>◷</b> 3 min read &nbsp; <b>👁</b> views</span></div>
 <div><div class="tags"><span class="tag">introduction</span><span class="tag">ai</span></div><div class="thumb t1">Hello World</div></div></div>
 <div class="postrow"><div><span class="date">December 14, 2026</span>
 <h3><a href="/blog/2026/12/14/from-german-pdf-to-interactive-catalog/">From a German PDF to an Interactive Catalog of 790 Items</a></h3>
 <p>Unstructured documents are just databases that haven't been structured yet.</p>
-<span class="meta"><b>◷</b> 4 min read</span></div>
+<span class="meta"><b>◷</b> 4 min read &nbsp; <b>👁</b> views</span></div>
 <div><div class="tags"><span class="tag">automation</span><span class="tag">data</span></div><div class="thumb t2">790 Items</div></div></div>
 <div class="center"><a class="btn" href="/blog/">See more posts <span class="chip">›</span></a></div>
 </section>
 
-<section><div class="retroband">
+<section class="reveal"><div class="retroband">
 <div class="eyebrow">The Yearly</div><h2>Retro</h2>
 <p class="sub">Every year, the work changes shape. Here's the last few years of mine, from my own daily log.</p>
 <div class="retro">
@@ -140,8 +158,8 @@ footer{border-top:1px solid var(--line);margin-top:120px}
 <div class="yearcard"><div class="strip">bandung, indonesia</div><div class="inner"><h3>IT Manager</h3><p>ALICE built in Thailand, Rust refactor underway, still shipping production code.</p><span class="giant">2026</span></div></div>
 </div></div></section>
 
-<section id="projects"><div class="wm">Projects</div>
-<h2>Featured <span class="grad">Projects</span></h2>
+<section id="projects" class="reveal"><div class="wm">Projects</div>
+<div class="hatch"></div><h2>Featured <span class="grad">Projects</span> <span class="doodle">built solo ↴</span></h2>
 <p class="sub">A selection of platforms that I've built and own.</p>
 
 <div class="proj"><div class="panel"><h3>ALICE</h3>
@@ -171,7 +189,7 @@ footer{border-top:1px solid var(--line);margin-top:120px}
 <div class="center"><a class="btn" href="https://github.com/SyaefulAxl">See more projects <span class="chip">›</span></a></div>
 </section>
 
-<section><div class="wm">Testimonials</div>
+<section class="reveal"><div class="wm">Testimonials</div>
 <h2 class="script" style="font-size:clamp(3rem,6vw,4.6rem);text-decoration:underline;text-underline-offset:12px;text-decoration-thickness:2px">Some good words</h2>
 <div class="words">
 <div class="word"><span class="role">As a Platform Builder</span>
@@ -197,5 +215,10 @@ const t=document.getElementById('themeToggle');
 const set=v=>{document.documentElement.dataset.theme=v;t.textContent=v==='dark'?'☀️':'🌙';localStorage.theme=v};
 set(localStorage.theme||'dark');
 t.onclick=()=>set(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const mega=document.getElementById('mega');
+document.getElementById('moreBtn').onclick=e=>{e.preventDefault();mega.classList.toggle('open')};
+document.addEventListener('click',e=>{if(!mega.contains(e.target)&&e.target.id!=='moreBtn')mega.classList.remove('open')});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 </script>
 </body></html>
