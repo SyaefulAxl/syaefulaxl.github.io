@@ -40,3 +40,17 @@ footer{border-top:1px solid var(--line)}
 
 html,body{overflow-x:hidden;max-width:100%}
 @media(max-width:520px){.pillnav{left:8px;right:8px;transform:none;justify-content:flex-start}.pillnav a[href="/about/"]{display:none}.mega{top:72px}}
+
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:36px}
+.gallery figure{margin:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);transition:.3s}
+.gallery figure:hover{transform:translateY(-5px) rotate(-.5deg);border-color:var(--amber)}
+.gallery img{width:100%;height:220px;object-fit:cover;display:block}
+.gallery figcaption{padding:16px 18px;color:var(--mut)}.gallery figcaption b{color:var(--txt);display:block}
+
+.pillnav{transition:transform .35s ease}.pillnav.hide{transform:translate(-50%,-160%)}
+@media(max-width:520px){.pillnav.hide{transform:translateY(-180%)}}
+.tile{filter:brightness(.85);transition:.25s}.tile:hover{filter:brightness(1.08);text-decoration:underline}
+.mrow:hover{text-decoration:underline}
+.social a{position:relative}.social a:after{content:attr(aria-label);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:12px;opacity:0;pointer-events:none;transition:.2s}
+.social a:hover:after{opacity:1}
+.post-list li:hover>a,.post-list li:hover div>a{background:linear-gradient(transparent 58%,rgba(242,183,5,.38) 58%)}
