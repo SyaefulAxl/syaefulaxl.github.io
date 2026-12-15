@@ -6,6 +6,8 @@ permalink: /about/
 ---
 # About
 
+<img class="about-photo" src="/foto-syaef.jpg" alt="Syaeful Aziz Zulkifli">
+
 I'm **Syaeful Aziz Zulkifli**, an IT Manager based in Bandung, Indonesia (UTC+7), open to remote work with international clients.
 
 15+ years from hands-on network/server support to AI strategy — and still shipping production code. I manage and develop apps to help companies grow: WhatsApp CRM platforms, ERP systems, RAG knowledge services, AI agents and automation pipelines.

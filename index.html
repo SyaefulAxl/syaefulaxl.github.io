@@ -163,21 +163,48 @@ h1 .grad{background:none;color:var(--txt);-webkit-text-fill-color:var(--txt)}
 .device:before{content:"";width:64px;height:6px;border-radius:99px;background:#3a3a42;margin-bottom:34px}
 .mock:after{content:"✦";position:absolute;right:18%;top:16%;background:var(--amber);color:#17181c;width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:900}
 .brand{font-size:28px}
+
+/* round 4 user review */
+.initial{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#3a2d00,var(--amber));color:#17181c;font-weight:900;display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.visual img{width:min(520px,100%);aspect-ratio:4/3;object-fit:cover}
+.foot .btn{white-space:nowrap;font-size:15px;padding:12px 16px}
+[data-theme=light]{--bg:#faf8f2;--panel:#ffffff;--panel2:#f1ecdd;--txt:#17181c;--mut:#4c4f57;--dim:#666a72;--line:#ddd5bd;--darkamber:#fff0b8}
+[data-theme=light] .lead,[data-theme=light] .word blockquote{color:#33363d}
+[data-theme=light] .device{background:linear-gradient(160deg,#fff,#f1ecdd);color:#17181c}
+[data-theme=light] .yearcard{background:#fff}
+[data-theme=light] .giant{-webkit-text-stroke:1px #c9bd93}
+[data-theme=light] .wm{-webkit-text-stroke:1px #e2d9bd}
+[data-theme=light] .art{background:conic-gradient(from 40deg,#e8dfc2,#fff,#d9c98d,#fff)}
+.icon{width:20px;height:20px;display:inline-block;vertical-align:-4px}
+@media(max-width:1100px){.hero{grid-template-columns:1fr;padding-top:140px}.visual{max-width:560px}}
+@media(max-width:760px){
+ main{padding:0 18px}nav{top:12px;gap:14px;padding:10px 14px;font-size:14px;max-width:96vw;overflow-x:auto;white-space:nowrap}
+ nav a{font-size:15px}.hero{padding-top:110px}h1{font-size:46px}.lead{font-size:17px}
+ .btns .btn{flex:1;justify-content:center}.float{font-size:12px;padding:6px 10px}
+ .f1{left:0}.f2{right:0}.postrow{grid-template-columns:1fr}.thumb{height:180px}
+ .retro,.words,.tiltgrid{grid-template-columns:1fr}.tilt{margin:0;transform:none!important}
+ .proj,.proj.flip{grid-template-columns:1fr}.panel{padding:26px}.mock{min-height:240px}
+ .foot{grid-template-columns:1fr;padding:52px 20px 30px}.interlude h2{font-size:44px}
+ section{padding:58px 0 8px}h2{font-size:40px}.retroband{padding:36px 20px}
+}
+@media(min-width:761px) and (max-width:1100px){.retro,.words{grid-template-columns:1fr 1fr}.foot{grid-template-columns:1fr 1fr}}
+@media(max-width:380px){h1{font-size:38px}nav{gap:10px}nav a{font-size:13px}.badge{font-size:13px}}
+[data-theme=light] .icon{filter:invert(.85)}
 </style></head><body>
 <nav><a class="active" href="/">Home</a><a href="/blog/">Blog</a><a href="#projects">Projects</a><a href="/about/">Album</a><a href="/about/">About</a><span class="sep"></span><a href="#" id="moreBtn" style="color:var(--mut)">More ▾</a><button id="themeToggle" aria-label="Toggle theme">☀️</button></nav>
 <div class="mega" id="mega">
 <a class="tile t1" href="/blog/">Blog</a><a class="tile t2" href="#projects">Projects</a><a class="tile t1" href="/about/">About</a>
-<div><a class="mrow" href="https://github.com/SyaefulAxl">GH</a><a class="mrow" href="https://www.linkedin.com/in/syaefulaxl/">in</a><a class="mrow" href="https://linktr.ee/profsyaeful">LT</a><a class="mrow" href="https://wa.me/6285871353797">WA</a></div></div>
+<div><a class="mrow" href="https://github.com/SyaefulAxl"><img class="icon" src="https://cdn.simpleicons.org/github/f5f5f5" alt="GitHub"></a><a class="mrow" href="https://www.linkedin.com/in/syaefulaxl/"><img class="icon" src="https://cdn.simpleicons.org/linkedin/f5f5f5" alt="LinkedIn"></a><a class="mrow" href="https://linktr.ee/profsyaeful"><img class="icon" src="https://cdn.simpleicons.org/linktree/f5f5f5" alt="Linktree"></a><a class="mrow" href="https://wa.me/6285871353797"><img class="icon" src="https://cdn.simpleicons.org/whatsapp/f5f5f5" alt="WhatsApp"></a></div></div>
 <main>
 <header class="hero"><div>
 <span class="badge"><span class="dot"></span> Open to remote work with international clients</span>
 <h1>I'm <span class="grad">Syaef</span></h1>
 <p class="lead">I work with AI automation, business platforms and IT operations, and write to teach how manual work becomes systems that run themselves.</p>
 <div class="btns"><a class="btn" href="/blog/">Read the blog <span class="chip">›</span></a><a class="btn" href="#projects">View projects <span class="chip">›</span></a></div>
-<div class="social"><a href="https://github.com/SyaefulAxl">GH</a><a href="https://www.linkedin.com/in/syaefulaxl/">in</a><a href="https://linktr.ee/profsyaeful">LT</a><a href="mailto:profsyaeful@gmail.com">@</a><a href="https://wa.me/6285871353797">WA</a></div>
+<div class="social"><a href="https://github.com/SyaefulAxl"><img class="icon" src="https://cdn.simpleicons.org/github/f5f5f5" alt="GitHub"></a><a href="https://www.linkedin.com/in/syaefulaxl/"><img class="icon" src="https://cdn.simpleicons.org/linkedin/f5f5f5" alt="LinkedIn"></a><a href="https://linktr.ee/profsyaeful"><img class="icon" src="https://cdn.simpleicons.org/linktree/f5f5f5" alt="Linktree"></a><a href="mailto:profsyaeful@gmail.com"><img class="icon" src="https://cdn.simpleicons.org/gmail/f5f5f5" alt="Email"></a><a href="https://wa.me/6285871353797"><img class="icon" src="https://cdn.simpleicons.org/whatsapp/f5f5f5" alt="WhatsApp"></a></div>
 </div>
-<div class="visual"><img src="foto-syaef.jpg" alt="Syaeful Aziz Zulkifli">
-<span class="float f1">AI Agents</span><span class="float f2">WhatsApp CRM</span><span class="float f3">hello world!</span>
+<div class="visual"><img src="assets/hero.webp" alt="AI automation dashboard illustration">
+<span class="float f1">4 hrs → 10 min</span><span class="float f2">WhatsApp CRM · ALICE</span><span class="float f3">15+ years · AI + ERP</span>
 <svg class="wire" viewBox="0 0 520 180" fill="none" stroke="#3a3a42" stroke-width="1.2">
 <path d="M60 150 L260 60 L460 150 L260 175 Z"/><path d="M110 150 L260 85 L410 150"/><path d="M160 150 L260 108 L360 150"/>
 <rect x="225" y="18" width="70" height="46" rx="8"/><path d="M260 64 V108"/><circle cx="260" cy="40" r="12" stroke="#f2b705"/>
@@ -199,17 +226,17 @@ h1 .grad{background:none;color:var(--txt);-webkit-text-fill-color:var(--txt)}
 <h3><a href="/blog/2026/12/14/hello-open-source-world/">Hello, Open Source World</a></h3>
 <p>Why most of my production work lives in private repositories — and what I'll write about here instead.</p>
 <span class="meta"><b>◷</b> 3 min read &nbsp; <b>👁</b> views</span></div>
-<div><div class="tags"><span class="tag">introduction</span><span class="tag">ai</span></div><div class="thumb t1">Hello World</div></div></div>
+<div><div class="tags"><span class="tag">introduction</span><span class="tag">ai</span></div><div class="thumb" style="background-image:linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.55)),url(assets/post1.webp)">Hello World</div></div></div>
 <div class="postrow"><div><span class="date">December 14, 2026</span>
 <h3><a href="/blog/2026/12/14/from-german-pdf-to-interactive-catalog/">From a German PDF to an Interactive Catalog of 790 Items</a></h3>
 <p>Unstructured documents are just databases that haven't been structured yet.</p>
 <span class="meta"><b>◷</b> 4 min read &nbsp; <b>👁</b> views</span></div>
-<div><div class="tags"><span class="tag">automation</span><span class="tag">data</span></div><div class="thumb t2">790 Items</div></div></div>
+<div><div class="tags"><span class="tag">automation</span><span class="tag">data</span></div><div class="thumb" style="background-image:linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.55)),url(assets/post2.webp)">790 Items</div></div></div>
 <div class="postrow"><div><span class="date">December 14, 2026</span>
 <h3><a href="/about/">15 Years From Network Support to AI Strategy</a></h3>
 <p>Samba servers in vocational school, a zero-rupiah captive portal in college, IT Head in India, IT Manager in Bandung.</p>
 <span class="meta"><b>◷</b> 5 min read &nbsp; <b>👁</b> views</span></div>
-<div><div class="tags"><span class="tag">career</span><span class="tag">retro</span></div><div class="thumb t1">15 Years</div></div></div>
+<div><div class="tags"><span class="tag">career</span><span class="tag">retro</span></div><div class="thumb" style="background-image:linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.55)),url(assets/post3.webp)">15 Years</div></div></div>
 <div class="center"><a class="btn" href="/blog/">See more posts <span class="chip">›</span></a></div>
 </section>
 
@@ -245,21 +272,21 @@ h1 .grad{background:none;color:var(--txt);-webkit-text-fill-color:var(--txt)}
 <div class="words">
 <div class="word"><span class="arrows">‹ ›</span><span class="role">As a Platform Builder</span>
 <blockquote>Recognised as a major help to the business — the WhatsApp CRM platform changed how our teams follow up customers, because conversations that used to be scattered are finally visible in one place.</blockquote>
-<div class="author"><img src="foto-syaef.jpg" alt=""><div><b>Mr. Thaker</b><small>Investor / Commissioner, Texcoms — on ALICE</small></div></div></div>
+<div class="author"><span class="initial">TH</span><div><b>Mr. Thaker</b><small>Investor / Commissioner, Texcoms — on ALICE</small></div></div></div>
 <div class="word"><span class="arrows">‹ ›</span><span class="role">As an Automator</span>
 <blockquote>Work that took 4 hours now takes about 10 minutes. That is the pattern behind every automation: find the manual loop, structure the data, and let the system run itself.</blockquote>
-<div class="author"><img src="foto-syaef.jpg" alt=""><div><b>The Impact Pattern</b><small>Behind every automation I ship</small></div></div></div>
+<div class="author"><span class="initial">4→10</span><div><b>The Impact Pattern</b><small>Behind every automation I ship</small></div></div></div>
 <div class="word"><span class="arrows">‹ ›</span><span class="role">As a Solo Builder</span>
 <blockquote>One person's output, a whole dev team's worth — design, build, operate and support, end to end, without handing the problem to someone else.</blockquote>
-<div class="author"><img src="foto-syaef.jpg" alt=""><div><b>End to End</b><small>Design, build, operate, support</small></div></div></div>
+<div class="author"><span class="initial">E2E</span><div><b>End to End</b><small>Design, build, operate, support</small></div></div></div>
 </div></section>
 </main>
 <footer><div class="foot">
 <div><div class="brand">Syaeful Aziz Zulkifli</div><p>IT Manager — AI automation, business platforms and IT operations. Bandung, Indonesia (UTC+7).</p>
-<div class="social"><a href="https://github.com/SyaefulAxl">GH</a><a href="https://www.linkedin.com/in/syaefulaxl/">in</a><a href="https://wa.me/6285871353797">WA</a></div></div>
+<div class="social"><a href="https://github.com/SyaefulAxl"><img class="icon" src="https://cdn.simpleicons.org/github/f5f5f5" alt="GitHub"></a><a href="https://www.linkedin.com/in/syaefulaxl/"><img class="icon" src="https://cdn.simpleicons.org/linkedin/f5f5f5" alt="LinkedIn"></a><a href="https://wa.me/6285871353797"><img class="icon" src="https://cdn.simpleicons.org/whatsapp/f5f5f5" alt="WhatsApp"></a></div></div>
 <div><h4>General</h4><a href="/">Home</a><a href="/blog/">Blog</a><a href="/about/">Album</a><a href="/about/">About</a></div>
 <div><h4>Projects</h4><a href="#projects">ALICE</a><a href="https://texiq.texcomsworldwide.com">TexIQ</a><a href="https://apf.texcomsworldwide.com/">APF Tour</a></div>
-<div><h4>Resources</h4><a href="/blog/">Blog</a><a href="https://github.com/SyaefulAxl">GH</a><a href="https://www.linkedin.com/in/syaefulaxl/">in</a></div><div><h4>Work With Me</h4><p>Open to remote work with international clients.</p><a class="btn" href="mailto:profsyaeful@gmail.com">profsyaeful@gmail.com <span class="chip">›</span></a></div>
+<div><h4>Resources</h4><a href="/blog/">Blog</a><a href="https://github.com/SyaefulAxl"><img class="icon" src="https://cdn.simpleicons.org/github/f5f5f5" alt="GitHub"></a><a href="https://www.linkedin.com/in/syaefulaxl/"><img class="icon" src="https://cdn.simpleicons.org/linkedin/f5f5f5" alt="LinkedIn"></a></div><div><h4>Work With Me</h4><p>Open to remote work with international clients.</p><a class="btn" href="mailto:profsyaeful@gmail.com">profsyaeful@gmail.com <span class="chip">›</span></a></div>
 </div><div class="copy">© 2026 Syaeful Aziz Zulkifli · +62 858-7135-3797</div></footer>
 <script>
 const t=document.getElementById('themeToggle');
