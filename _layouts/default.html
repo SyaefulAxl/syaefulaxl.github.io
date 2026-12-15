@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/assets/css/style.css">
 </head><body>
 <nav class="pillnav">
-<a href="/">Home</a><a href="/blog/">Blog</a><a href="/#projects">Projects</a><a href="/about/">Album</a><a href="/about/">About</a>
+<a href="/">Home</a><a href="/blog/">Blog</a><a href="/#projects">Projects</a><a href="/album/">Album</a><a href="/about/">About</a>
 <span class="sep"></span><a href="#" id="moreBtn" class="muted">More ▾</a>
 <button id="themeToggle" aria-label="Toggle theme">☀️</button>
 </nav>
@@ -41,5 +41,7 @@ t.onclick=()=>set(document.documentElement.dataset.theme==='dark'?'light':'dark'
 const mega=document.getElementById('mega');
 document.getElementById('moreBtn').onclick=e=>{e.preventDefault();mega.classList.toggle('open')};
 document.addEventListener('click',e=>{if(!mega.contains(e.target)&&e.target.id!=='moreBtn')mega.classList.remove('open')});
+let lastY=scrollY;const navEl=document.querySelector('.pillnav');
+addEventListener('scroll',()=>{const y=scrollY;navEl.classList.toggle('hide',y>140&&y>lastY);lastY=y},{passive:true});
 </script>
 </body></html>
