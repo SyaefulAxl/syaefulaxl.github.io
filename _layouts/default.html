@@ -2,11 +2,44 @@
 <html lang="en"><head>
 <title>{{ page.title | default: site.title }}</title>
 {% include meta.html %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 </head><body>
-<header class="site-header"><nav>
-{% for item in site.data.navigation %}<a href="{{ item.url }}">{{ item.title }}</a>{% endfor %}
-</nav></header>
+<nav class="pillnav">
+<a href="/">Home</a><a href="/blog/">Blog</a><a href="/#projects">Projects</a><a href="/about/">Album</a><a href="/about/">About</a>
+<span class="sep"></span><a href="#" id="moreBtn" class="muted">More ▾</a>
+<button id="themeToggle" aria-label="Toggle theme">☀️</button>
+</nav>
+<div class="mega" id="mega">
+<a class="tile" href="/blog/" style="background-image:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.65)),url(/assets/post1.webp)">Blog</a>
+<a class="tile" href="/#projects" style="background-image:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.65)),url(/assets/hero.webp)">Projects</a>
+<a class="tile" href="/about/" style="background-image:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.65)),url(/assets/post3.webp)">About</a>
+<div>
+<a class="mrow" href="https://github.com/SyaefulAxl"><img class="icon" src="https://cdn.simpleicons.org/github/f5f5f5" alt=""> GitHub</a>
+<a class="mrow" href="https://www.linkedin.com/in/syaefulaxl/"><img class="icon" src="https://cdn.simpleicons.org/linkedin/f5f5f5" alt=""> LinkedIn</a>
+<a class="mrow" href="https://wa.me/6285871353797"><img class="icon" src="https://cdn.simpleicons.org/whatsapp/f5f5f5" alt=""> WhatsApp</a>
+<a class="mrow" href="mailto:profsyaeful@gmail.com"><img class="icon" src="https://cdn.simpleicons.org/gmail/f5f5f5" alt=""> Email</a>
+</div></div>
 <main>{{ content }}</main>
-<footer><p>{{ site.data.person.name }} · {{ site.data.person.location }} · <a href="mailto:{{ site.data.person.email }}">{{ site.data.person.email }}</a></p></footer>
+<footer><div class="foot">
+<div><div class="brand">Syaeful Aziz Zulkifli</div><p>IT Manager — AI automation, business platforms and IT operations. Bandung, Indonesia (UTC+7).</p>
+<div class="social">
+<a href="https://github.com/SyaefulAxl" aria-label="GitHub"><img class="icon" src="https://cdn.simpleicons.org/github/f5f5f5" alt="GitHub"></a>
+<a href="https://www.linkedin.com/in/syaefulaxl/" aria-label="LinkedIn"><img class="icon" src="https://cdn.simpleicons.org/linkedin/f5f5f5" alt="LinkedIn"></a>
+<a href="https://wa.me/6285871353797" aria-label="WhatsApp"><img class="icon" src="https://cdn.simpleicons.org/whatsapp/f5f5f5" alt="WhatsApp"></a>
+</div></div>
+<div><h4>General</h4><a href="/">Home</a><a href="/blog/">Blog</a><a href="/about/">About</a></div>
+<div><h4>Projects</h4><a href="/#projects">ALICE</a><a href="https://texiq.texcomsworldwide.com">TexIQ</a><a href="https://apf.texcomsworldwide.com/">APF Tour</a></div>
+<div><h4>Work With Me</h4><p>Open to remote work with international clients.</p><a class="btn" href="mailto:profsyaeful@gmail.com">profsyaeful@gmail.com <span class="chip">›</span></a></div>
+</div><div class="copy">© 2026 Syaeful Aziz Zulkifli · +62 858-7135-3797</div></footer>
+<script>
+const t=document.getElementById('themeToggle');
+const set=v=>{document.documentElement.dataset.theme=v;t.textContent=v==='dark'?'☀️':'🌙';localStorage.theme=v};
+set(localStorage.theme||'dark');
+t.onclick=()=>set(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const mega=document.getElementById('mega');
+document.getElementById('moreBtn').onclick=e=>{e.preventDefault();mega.classList.toggle('open')};
+document.addEventListener('click',e=>{if(!mega.contains(e.target)&&e.target.id!=='moreBtn')mega.classList.remove('open')});
+</script>
 </body></html>
