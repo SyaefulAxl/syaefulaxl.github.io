@@ -204,6 +204,15 @@ html,body{overflow-x:hidden;max-width:100%}
 
 section{overflow:hidden}
 @media(max-width:760px){.wm{display:none}.word,.tilt{transform:none!important}.mega{width:calc(100vw - 16px)}.retroband{overflow:hidden}}
+
+@media(max-width:340px){
+ nav{gap:9px;padding:9px 10px}nav a{font-size:13px}
+ nav a[href="#projects"]{display:none}
+ .badge{display:flex;flex-wrap:wrap;line-height:1.35}
+ .btn{white-space:normal;text-align:center}
+ .foot .btn{font-size:13px;word-break:break-all}
+ *{min-width:0}
+}
 </style></head><body>
 <nav><a class="active" href="/">Home</a><a href="/blog/">Blog</a><a href="#projects">Projects</a><a href="/about/">Album</a><a href="/about/">About</a><span class="sep"></span><a href="#" id="moreBtn" style="color:var(--mut)">More ▾</a><button id="themeToggle" aria-label="Toggle theme">☀️</button></nav>
 <div class="mega" id="mega">
