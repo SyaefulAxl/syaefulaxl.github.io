@@ -37,3 +37,6 @@ footer{border-top:1px solid var(--line)}
  .foot{grid-template-columns:1fr;padding:50px 20px 28px}h1{font-size:42px}
 }
 @media(max-width:380px){.pillnav{gap:10px}.pillnav a{font-size:13px}h1{font-size:36px}}
+
+html,body{overflow-x:hidden;max-width:100%}
+@media(max-width:520px){.pillnav{left:8px;right:8px;transform:none;justify-content:flex-start}.pillnav a[href="/about/"]{display:none}.mega{top:72px}}
