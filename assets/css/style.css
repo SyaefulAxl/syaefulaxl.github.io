@@ -65,3 +65,5 @@ html,body{overflow-x:hidden;max-width:100%}
 .about-photo{animation:heroFloat 6s ease-in-out infinite}
 @keyframes heroFloat{50%{transform:translateY(-8px)}}
 @media(max-width:760px){.about-hero{grid-template-columns:1fr}.about-photo{width:180px}}
+
+.qrbox{text-align:center;margin:28px auto}.qrbox img{border-radius:12px;background:#fff;padding:8px}
