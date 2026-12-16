@@ -67,3 +67,5 @@ html,body{overflow-x:hidden;max-width:100%}
 @media(max-width:760px){.about-hero{grid-template-columns:1fr}.about-photo{width:180px}}
 
 .qrbox{text-align:center;margin:28px auto}.qrbox img{border-radius:12px;background:#fff;padding:8px}
+
+.nav-logo{width:30px;height:30px;border-radius:8px;vertical-align:middle}
