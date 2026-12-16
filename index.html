@@ -324,6 +324,10 @@ footer a{color:var(--text)}
 [data-theme=dark] .mega a,[data-theme=dark] .mega span,[data-theme=dark] .mega p{background:rgba(10,10,10,.85);color:#fff!important}
 #topBtn{z-index:999}
 .script-hello{display:block;margin-bottom:6px}
+
+[data-theme=light] .ghost,[data-theme=light] .watermark,[data-theme=light] .mega .ghost{color:rgba(90,65,0,.35)!important;-webkit-text-stroke:1px rgba(90,65,0,.45)!important}
+.miniui{padding:10px;gap:6px}.miniui b{font-size:16px}.mock{overflow:hidden}
+.giant{font-size:72px!important}
 </style></head><body><div id="progress"></div><div id="glow"></div>
 <nav><a href="/" aria-label="SAZ home"><img class="nav-logo" src="assets/logo-saz.svg?v=saz2" alt="SAZ"></a><a class="active" href="/">Home</a><a href="/blog/">Blog</a><a href="#projects">Projects</a><a href="/album/">Album</a><a href="/about/">About</a><span class="sep"></span><a href="#" id="moreBtn" style="color:var(--mut)">More ▾</a><button id="themeToggle" aria-label="Toggle theme">☀️</button></nav>
 <div class="mega" id="mega">
@@ -434,15 +438,15 @@ const mega=document.getElementById('mega');
 document.getElementById('moreBtn').onclick=e=>{e.preventDefault();mega.classList.toggle('open')};
 document.addEventListener('click',e=>{if(!mega.contains(e.target)&&e.target.id!=='moreBtn')mega.classList.remove('open')});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.08});
-document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+document.querySelectorAll('.reveal').forEach(el=>io2.observe(el));
 let lastY=scrollY;const navEl=document.querySelector('nav');
 addEventListener('scroll',()=>{const y=scrollY;navEl.classList.toggle('hide',y>140&&y>lastY);lastY=y},{passive:true});
 document.querySelectorAll('a[href^="/"]').forEach(a=>{a.addEventListener('mouseenter',()=>{const l=document.createElement('link');l.rel='prefetch';l.href=a.href;document.head.appendChild(l)},{once:true})});
 </script>
 <button id="topBtn" aria-label="Back to top">↑ Top</button>
 <script>
-const io=new IntersectionObserver(es=>es.forEach((e,i)=>{if(e.isIntersecting){e.target.style.transitionDelay=(i%3*90)+'ms';e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
-document.querySelectorAll('section,.tilt,.yearcard,.postrow,.panel').forEach(el=>{el.classList.add('reveal');io.observe(el)});
+const io2=new IntersectionObserver(es=>es.forEach((e,i)=>{if(e.isIntersecting){e.target.style.transitionDelay=(i%3*90)+'ms';e.target.classList.add('in');io2.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('section,.tilt,.yearcard,.postrow,.panel').forEach(el=>{el.classList.add('reveal');io2.observe(el)});
 addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('progress').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';document.getElementById('topBtn').classList.toggle('show',scrollY>700)},{passive:true});
 document.getElementById('topBtn').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 addEventListener('pointermove',e=>{document.getElementById('glow').style.left=e.clientX+'px';document.getElementById('glow').style.top=e.clientY+'px';
