@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Hello, Open Source World"
+title: "Hello, AI World"
 date: 2026-12-14
 tags: [introduction, ai-automation, linux]
 ---
