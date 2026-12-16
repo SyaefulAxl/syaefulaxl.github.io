@@ -28,4 +28,7 @@ permalink: /about/
 </div>
 
 <p class="lead">On site: Indonesia, India, Thailand. Remote support to teams in Bangladesh, Egypt, UAE (Dubai), China, Mexico, Brazil, Malaysia, Vietnam, and Singapore.</p>
-<p>Email: profsyaeful@gmail.com · WhatsApp: +62 831-3137-2021</p>
+<p>Email: profsyaeful@gmail.com · WhatsApp: [+62 831-3137-2021](https://wa.me/6283131372021?text=Hi%20Syaef%2C%20I%20saw%20your%20GitHub%20website%20and%20I%27m%20interested%20to%20contact%20you.)</p>
+
+
+<div class="qrbox"><img src="/assets/whatsapp-qr.png" alt="Scan to chat on WhatsApp" width="140" height="140"><p>Scan to chat on WhatsApp</p></div>
