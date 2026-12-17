@@ -837,4 +837,4 @@ document.querySelectorAll('.postrow').forEach(r=>r.onclick=e=>{const a=r.querySe
 let wi=0;const words=document.querySelectorAll('.words .word');
 if(words.length>1)setInterval(()=>{words.forEach((w,i)=>w.style.transform=i===wi?'rotate(0) translateY(-8px) scale(1.03)':'');wi=(wi+1)%words.length},3200);
 </script>
-<script>document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mega').forEach(m=>m.style.display='none')});addEventListener('scroll',()=>document.querySelectorAll('.mega').forEach(m=>m.style.display='none'),{passive:true})</script></body></html>
+<script>document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mega').forEach(m=>m.style.display='')});</script><script>document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mega').forEach(m=>{m.style.display='none';setTimeout(()=>m.style.display='',400)})})</script></body></html>
