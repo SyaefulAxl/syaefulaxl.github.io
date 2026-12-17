@@ -435,6 +435,11 @@ section{scroll-margin-top:110px}
 .proj{align-items:center}
 .mock{border:none!important}
 @media(max-width:900px){.mega .tile{min-height:80px!important}.tilt{transform:none!important}}
+
+section{padding:44px 0!important}
+.yearcard,.word{justify-content:flex-start!important}
+.mega .tile{min-height:90px!important}
+@media(max-width:900px){.mega{max-height:80vh;overflow:auto}.mega .tile{min-height:64px!important}}
 </style></head><body><div id="progress"></div><div id="glow"></div>
 <nav><a href="/" aria-label="SAZ home"><img class="nav-logo" src="assets/logo-saz.svg?v=saz2" alt="SAZ"></a><a class="active" href="/">Home</a><a href="/blog/">Blog</a><a href="#projects">Projects</a><a href="/album/">Album</a><a href="/about/">About</a><span class="sep"></span><a href="#" id="moreBtn" style="color:var(--mut)">More ▾</a><button id="themeToggle" aria-label="Toggle theme">☀️</button></nav>
 <div class="mega" id="mega">
@@ -575,6 +580,11 @@ section{scroll-margin-top:110px}
 .proj{align-items:center}
 .mock{border:none!important}
 @media(max-width:900px){.mega .tile{min-height:80px!important}.tilt{transform:none!important}}
+
+section{padding:44px 0!important}
+.yearcard,.word{justify-content:flex-start!important}
+.mega .tile{min-height:90px!important}
+@media(max-width:900px){.mega{max-height:80vh;overflow:auto}.mega .tile{min-height:64px!important}}
 </style>
 
               <defs>
@@ -827,4 +837,4 @@ document.querySelectorAll('.postrow').forEach(r=>r.onclick=e=>{const a=r.querySe
 let wi=0;const words=document.querySelectorAll('.words .word');
 if(words.length>1)setInterval(()=>{words.forEach((w,i)=>w.style.transform=i===wi?'rotate(0) translateY(-8px) scale(1.03)':'');wi=(wi+1)%words.length},3200);
 </script>
-</body></html>
+<script>document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mega').forEach(m=>m.style.display='none')});addEventListener('scroll',()=>document.querySelectorAll('.mega').forEach(m=>m.style.display='none'),{passive:true})</script></body></html>
