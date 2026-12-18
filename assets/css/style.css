@@ -69,3 +69,4 @@ html,body{overflow-x:hidden;max-width:100%}
 .qrbox{text-align:center;margin:28px auto}.qrbox img{border-radius:12px;background:#fff;padding:8px}
 
 .nav-logo{width:30px;height:30px;border-radius:8px;vertical-align:middle}
+@media(max-width:760px){nav a[href="/album/"],nav a[href="/about/"]{display:none!important}nav{max-width:96vw;overflow:hidden}}
