@@ -44,4 +44,4 @@ document.addEventListener('click',e=>{if(!mega.contains(e.target)&&e.target.id!=
 let lastY=scrollY;const navEl=document.querySelector('.pillnav');
 addEventListener('scroll',()=>{const y=scrollY;navEl.classList.toggle('hide',y>140&&y>lastY);lastY=y},{passive:true});
 </script>
-</body></html>
+<script>document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mega').forEach(m=>m.classList.remove('open'))})</script></body></html>
