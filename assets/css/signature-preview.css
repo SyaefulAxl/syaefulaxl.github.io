@@ -1,0 +1,36 @@
+/* Small-screen browser previews of archived email signatures.
+   The original table widths and inline styles remain in the email markup. */
+@media screen and (max-width: 980px) {
+  body {
+    margin: 1rem auto;
+    max-width: 42rem;
+    padding-inline: 1rem;
+    overflow-wrap: anywhere;
+  }
+  table, tbody, tr, td {
+    display: block;
+    box-sizing: border-box;
+    float: none;
+    max-width: 100%;
+    width: auto !important;
+    height: auto;
+    padding: 0 !important;
+    text-align: left;
+    border: 0 !important;
+    white-space: normal;
+  }
+  tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .7rem 1.1rem;
+  }
+  tr + tr, body > table + table { margin-top: .7rem; }
+  td { min-width: 0; line-height: 1.55; }
+  td:empty { display: none; }
+  td, td span, td a { font-size: .94rem !important; }
+  img { display: block; max-width: 100%; height: auto; }
+  td[width="23"], td[width="24"], td[width="25"], td[width="28"] { display: inline-flex; }
+  tr:has(> td[width="23"]) { gap: .45rem; }
+  a:focus-visible { outline: 2px solid #164991; outline-offset: 3px; }
+}
