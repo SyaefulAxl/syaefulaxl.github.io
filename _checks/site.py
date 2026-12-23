@@ -1,0 +1,121 @@
+"""Run `python _checks/site.py _site` after a production Jekyll build. No network access."""
+
+from collections import defaultdict
+from html.parser import HTMLParser
+from pathlib import Path
+import sys
+from urllib.parse import unquote, urljoin, urlsplit
+
+
+ORIGIN = "https://syaefulaxl.github.io"
+PAGES = {
+    "/", "/blog/", "/about/", "/album/",
+    "/blog/2026/12/14/hello-open-source-world/",
+    "/blog/2026/12/14/from-german-pdf-to-interactive-catalog/",
+}
+BOOKMARKS = {
+    "index.html": "projects",
+    "blog/index.html": "featured-posts",
+    "album/index.html": "album",
+}
+
+# Older email templates use both paths. Keep them available independently.
+SIGNATURES = (
+    "Adit Adit2 Bangladesh DTG Datalog Egypt ITMAMilan2023 ITME1 ITME2 ITME3 ITME4 "
+    "India Indonesia Mexico NewV1 Old SaigonMail SaigonTex2023 Singapore Texstyleexpo "
+    "Thailand Vietnam test"
+).split()
+TTS = (
+    "AKRajaguru GNagarajan JitendraYadav KHPrabhu KSSuresh MSakthiBalachandran "
+    "MdZiaulHossain MukulKapoor PPadmanaban PRajesh RJanarthanan RaghuG TGSarathy "
+    "TSRRajaguruRaja Version1 Version3"
+).split()
+ARCHIVE = {prefix + name + ".html" for prefix in ("", "signatures/") for name in SIGNATURES}
+ARCHIVE.update("TTS/" + name + ".html" for name in TTS)
+ARCHIVE.update({"TTS/Jotform Ideas/index.html", "TTS/Survey Laptops Forms/index.html"})
+
+
+class Document(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.tags = defaultdict(list)
+        self.ids = []
+        self.links = []
+        self.feed(path.read_text(encoding="utf-8"))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        self.tags[tag].append(attrs)
+        if "id" in attrs:
+            self.ids.append(attrs["id"])
+        for key in ("href", "src"):
+            if attrs.get(key):
+                self.links.append(attrs[key])
+        if attrs.get("srcset"):
+            for source in attrs["srcset"].split(","):
+                self.links.append(source.strip().split()[0])
+        if attrs.get("property") == "og:image":
+            self.links.append(attrs["content"])
+
+
+def check(root):
+    # The host is case-sensitive even when the checkout is on Windows.
+    files = {f.relative_to(root).as_posix(): f for f in root.rglob("*") if f.is_file()}
+    docs = {key: Document(path) for key, path in files.items() if key.endswith(".html")}
+    problems = []
+    checked = 0
+    descriptions = set()
+    for key, doc in docs.items():
+        url = "/" + key
+        if url.endswith("/index.html"):
+            url = url.removesuffix("index.html")
+        if not any(tag.get("name") == "viewport" for tag in doc.tags["meta"]):
+            problems.append(f"{url}: missing viewport")
+        if key in BOOKMARKS and BOOKMARKS[key] not in doc.ids:
+            problems.append(f"{url}: missing bookmark #{BOOKMARKS[key]}")
+        if url in PAGES:
+            metas = {m.get("name") or m.get("property"): m.get("content") for m in doc.tags["meta"]}
+            canonicals = [link.get("href") for link in doc.tags["link"] if link.get("rel") == "canonical"]
+            if canonicals != [ORIGIN + url] or metas.get("og:url") != ORIGIN + url:
+                problems.append(f"{url}: canonical or shared URL disagrees with page URL")
+            if not metas.get("description") or metas["description"] in descriptions:
+                problems.append(f"{url}: missing or duplicate description")
+            descriptions.add(metas.get("description"))
+            if len(doc.tags["h1"]) != 1 or len(doc.tags["main"]) != 1 or len(set(doc.ids)) != len(doc.ids):
+                problems.append(f"{url}: check headings, landmarks and duplicate IDs")
+            if not any(b.get("aria-controls") == "mega" and b.get("aria-expanded") == "false"
+                       for b in doc.tags["button"]) or "mega" not in doc.ids:
+                problems.append(f"{url}: missing navigation disclosure")
+            if not any(a.get("aria-current") for a in doc.tags["a"]):
+                problems.append(f"{url}: missing current navigation item")
+        for img in doc.tags["img"]:
+            if "alt" not in img or (url in PAGES and not (img.get("width") and img.get("height"))):
+                problems.append(f"{url}: check image alt text and dimensions")
+        for link in doc.links:
+            dest = urlsplit(urljoin(ORIGIN + url, link))
+            if dest.scheme not in {"https", "http", "mailto", "tel", "data"}:
+                problems.append(f"{url}: unexpected URL scheme {dest.scheme!r}")
+                continue
+            if dest.netloc != urlsplit(ORIGIN).netloc:
+                continue
+            path = unquote(dest.path).lstrip("/")
+            if not path or path.endswith("/"):
+                path += "index.html"
+            checked += 1
+            if path not in files:
+                problems.append(f"{url}: missing local target {link}")
+            elif dest.fragment and path in docs and unquote(dest.fragment) not in docs[path].ids:
+                problems.append(f"{url}: missing fragment {link}")
+    for url in PAGES:
+        if url.lstrip("/") + "index.html" not in docs:
+            problems.append(f"{url}: missing portfolio page")
+    for key in ARCHIVE.difference(docs):
+        problems.append(f"/{key}: missing archive page")
+    if problems:
+        raise SystemExit("\n".join(sorted(set(problems))))
+    print(f"Checked {len(docs)} HTML pages and {checked} local references.")
+
+
+if __name__ == "__main__":
+    check(Path(sys.argv[1] if len(sys.argv) > 1 else "_site"))
