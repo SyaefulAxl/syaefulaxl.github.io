@@ -1,0 +1,38 @@
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot">
+      <div class="identity">
+        <strong>{{ person.name }}</strong>
+        <p>{{ person.role }} · {{ person.location }}</p>
+        <div class="profiles">{% include profiles.html %}</div>
+      </div>
+      <nav id="site-links" aria-label="Footer" tabindex="-1">
+        <h2>Explore</h2>
+        {% include site-links.html %}
+      </nav>
+      <nav aria-label="Projects">
+        <h2>Projects</h2>
+        {% for project in site.data.projects %}
+          <a href="{{ '/' | relative_url }}#{{ project.id }}" tabindex="0">{{ project.name }}</a>
+        {% endfor %}
+        <a href="https://apf.texcomsworldwide.com/" tabindex="0">APF Tour <span aria-hidden="true">↗</span></a>
+      </nav>
+      <div class="contact" id="contact">
+        <h2>Work with me</h2>
+        <p>Open to remote work.</p>
+        <a href="mailto:{{ person.email }}" tabindex="0">{{ person.email }}</a>
+        <a href="{{ person.chat }}" tabindex="0">WhatsApp · {{ person.whatsapp }}</a>
+        {% if page.url == '/' or page.url == '/about/' %}
+          <a class="qr" href="{{ person.chat }}" tabindex="0">
+            <img src="{{ '/assets/whatsapp-qr.png' | relative_url }}" alt="" width="100" height="100" loading="lazy">
+            Scan to chat<br>on WhatsApp
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="copyright">
+      <span>© {{ site.time | date: '%Y' }} {{ person.name }}</span>
+      <a href="#top" tabindex="0">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,10 @@
+{% for item in site.data.navigation %}
+  <a href="{{ item.url | relative_url }}" tabindex="0" class="link-{{ item.id }}"
+    {% if page.url == item.url %}aria-current="page"
+    {% elsif page.layout == 'post' and item.id == 'blog' %}aria-current="location"{% endif %}>
+    {% if include.logo and item.id == 'home' %}
+      <img src="{{ '/assets/logo-saz.svg' | relative_url }}" width="32" height="32" alt="">
+    {% endif %}
+    <span>{{ item.title }}</span>
+  </a>
+{% endfor %}

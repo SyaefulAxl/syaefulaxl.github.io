@@ -1,0 +1,25 @@
+- id: kelheim
+  name: Kelheim Catalog
+  field: Document automation
+  description: I turned a German PDF into a searchable English catalog of 790 equipment listings across 11 categories.
+  action: Read the catalog story
+  caption: Catalog concept · Sample equipment
+- id: alice
+  name: ALICE
+  field: WhatsApp CRM
+  description: I built ALICE in Thailand to help sales teams follow up with customers. It brings individual and group WhatsApp conversations into one inbox across web, desktop and Android.
+  action: Ask about ALICE
+  caption: Inbox concept · Sample conversation
+- id: texiq
+  name: TexIQ
+  field: Market data
+  description: I built a yarn price index so textile teams can compare market prices over time. It was my first serverless project, using AWS Lambda and S3 behind Cloudflare.
+  url: https://texiq.texcomsworldwide.com/
+  action: Open TexIQ
+  caption: Index concept · Illustrative prices
+- id: stng
+  name: STNG ERP
+  field: Business platforms
+  description: I worked on Smarttrade New Gen, the ERP platform for Texcoms operations. The application combines an Angular interface with Spring Boot, Keycloak and PostgreSQL.
+  action: Ask about STNG ERP
+  caption: Approval concept · Sample request

@@ -1,0 +1,39 @@
+hero:
+  height: 640
+  alt: Gold chat bubbles, workflow nodes and charts connected to a dashboard.
+  title: AI automation
+  description: Messages become structured data for a dashboard.
+  url: /#workflow
+automate:
+  height: 480
+  alt: Messages and gears linked along a glowing path.
+  title: Automate
+  description: A WhatsApp conversation starts a sales follow-up.
+  url: /#alice
+build:
+  height: 411
+  alt: A group of illuminated dashboards above a factory floor.
+  title: Build
+  description: Business platforms bring operational data together.
+  url: /#stng
+operate:
+  height: 411
+  alt: A shield connecting two rows of servers to a network map.
+  title: Operate
+  description: Infrastructure and security support teams across countries.
+  url: /about/#operations
+post2:
+  height: 411
+  alt: A valve on a paper sheet becomes a digital technical drawing.
+  title: Kelheim Catalog
+  description: From an equipment PDF to 790 searchable listings.
+  url: /blog/2026/12/14/from-german-pdf-to-interactive-catalog/
+post3:
+  height: 320
+  alt: Lines from server racks branch out into a network of lights.
+  title: Career journey
+  description: From network support to managing IT and building AI tools.
+  url: /about/#experience
+post1:
+  height: 320
+  alt: An open folder connected to a network of points.

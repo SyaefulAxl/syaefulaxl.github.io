@@ -1,10 +1,15 @@
 - title: Home
   url: /
+  id: home
 - title: Blog
   url: /blog/
+  id: blog
+- title: Projects
+  url: /#projects
+  id: projects
+- title: Album
+  url: /album/
+  id: album
 - title: About
   url: /about/
-- title: GitHub
-  url: https://github.com/SyaefulAxl
-- title: LinkedIn
-  url: https://www.linkedin.com/in/syaefulaxl/
+  id: about

@@ -1,0 +1,51 @@
+{% assign project = include.project %}
+<article class="project" id="{{ project.id }}" tabindex="-1" aria-labelledby="{{ project.id }}-title">
+  <div class="project-copy">
+    <p class="eyebrow">{{ project.field }}</p>
+    <h3 id="{{ project.id }}-title">{{ project.name }}</h3>
+    <p>{{ project.description }}</p>
+    <div class="project-action">
+      {% if project.id == 'kelheim' %}
+        <a class="btn" tabindex="0" href="{% post_url 2026-12-14-from-german-pdf-to-interactive-catalog %}">{{ project.action }} <span aria-hidden="true">→</span></a>
+      {% elsif project.url %}
+        <a class="btn" tabindex="0" href="{{ project.url }}">{{ project.action }} <span aria-hidden="true">↗</span></a>
+      {% else %}
+        <a class="btn" tabindex="0" href="mailto:{{ person.email }}?subject=About%20{{ project.name | url_encode | replace: '+', '%20' }}">{{ project.action }} <span class="sr-only">by email</span><span aria-hidden="true">↗</span></a>
+      {% endif %}
+    </div>
+  </div>
+  <figure class="project-example">
+    {% case project.id %}
+      {% when 'kelheim' %}
+        <div class="catalog-art">
+          <div><span><strong>790</strong> items</span><span><strong>11</strong> categories</span></div>
+          {% include image.html name="post2" sizes="(max-width: 740px) 86vw, 460px" loading="eager" %}
+        </div>
+      {% when 'alice' %}
+        <div class="inbox-art">
+          <p>Can you send a quote for 20 cones of yarn?</p>
+          <p>I’ll check the price and send it today.</p>
+          <div><span>Sales</span> Follow up · Send quote</div>
+        </div>
+      {% when 'texiq' %}
+        <div class="index-art">
+          <div>Yarn prices <span>Carded ₹23 · Combed ₹25</span></div>
+          <svg viewBox="0 0 380 120" aria-hidden="true">
+            <path d="M0 20H380M0 60H380M0 100H380" stroke="#444038" stroke-dasharray="4 4"/>
+            <polyline points="5,95 70,67 130,79 200,38 260,49 325,29 375,8" fill="none" stroke="#ffbe42" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="375" cy="8" r="5" fill="#fff2c7"/>
+          </svg>
+        </div>
+      {% when 'stng' %}
+        <div class="erp-art">
+          <strong>Purchase request</strong>
+          <ol>
+            <li>Submitted <span>Operations</span></li>
+            <li>Under review <span>Finance</span></li>
+            <li>Awaiting approval <span>Manager</span></li>
+          </ol>
+        </div>
+    {% endcase %}
+    <figcaption>{{ project.caption }}</figcaption>
+  </figure>
+</article>

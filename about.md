@@ -1,34 +1,48 @@
 ---
 layout: default
 title: About — Syaeful Aziz Zulkifli
-description: IT Manager in Bandung, Indonesia. I handle the complex things, you use it simple.
+description: IT Manager based in Bandung with 15+ years in network support, operations, AI automation and business platforms. Available for remote work.
 permalink: /about/
 ---
-<div class="about-hero">
-<img class="about-photo" src="/foto-syaef.jpg" alt="Syaeful Aziz Zulkifli">
-<div>
-<p class="eyebrow">About me</p>
-<h1>Let me handle the <span class="grad">complex things</span> — you use it simple.</h1>
-<p class="lead">I'm <strong>Syaeful Aziz Zulkifli</strong>, an IT Manager based in Bandung, Indonesia (UTC+7), with 15+ years experience from hands-on network/server support to leading IT, AI automation and business platforms.</p>
-<p class="lead">My pattern: understand your business first and how you reach your goals, then design the UI, the database and the backend — and automate from there.</p>
-<p><a class="btn" href="https://wa.me/6283131372021">Need services or consult? WhatsApp <span class="chip">›</span></a> <a class="btn" href="mailto:profsyaeful@gmail.com">Want to hire me? Email <span class="chip">›</span></a></p>
-</div></div>
+{% assign person = site.data.person %}
+<header class="about-hero">
+  <img class="about-photo" src="{{ '/foto-syaef.jpg' | relative_url }}" alt="Syaeful Aziz Zulkifli" width="400" height="400">
+  <div>
+    <p class="eyebrow">About me</p>
+    <h1>Hi, I’m <span class="accent">Syaef.</span></h1>
+    <p class="lead">I'm {{ person.name }}, an IT Manager in {{ person.location }}. I’ve spent more than 15 years working in IT, from supporting networks and servers to managing operations and building AI tools.</p>
+    <p>I’m open to remote work on WhatsApp CRM, document automation and business platforms. I handle the complexity so your team can focus on the work.</p>
+    <div class="actions">
+      <a class="btn primary" tabindex="0" href="{{ person.chat }}">Chat on WhatsApp</a>
+      <a class="btn" tabindex="0" href="mailto:{{ person.email }}">Email me</a>
+    </div>
+  </div>
+</header>
 
-<div class="journey">
-<div class="jcard"><b>2023</b><h3>India onboarding</h3><p>First onboarding to India, learning the business on the ground.</p></div>
-<div class="jcard"><b>2024–2025</b><h3>AI & RAG</h3><p>Deep AI skills: RAG, agents, WhatsApp automation, knowledge services.</p></div>
-<div class="jcard"><b>2026</b><h3>Thailand · ALICE</h3><p>IT Manager, building ALICE first in Thailand — first time working there.</p></div>
-</div>
+<section class="section" id="experience" tabindex="-1" aria-labelledby="experience-title">
+  <h2 id="experience-title">Career <span class="accent">timeline</span></h2>
+  <p class="lead">My first projects included a Samba server at school and a captive portal for network access in college. Here are a few milestones since then.</p>
+  <ol class="cards timeline">
+    <li>
+      <span class="eyebrow">2023</span>
+      <h3>India onboarding</h3>
+      <p>I went to India to learn how the business worked on the ground before leading IT there.</p>
+    </li>
+    <li>
+      <span class="eyebrow">2024–2025</span>
+      <h3>AI and automation</h3>
+      <p>I worked with retrieval-augmented generation, AI agents, WhatsApp automation and knowledge services.</p>
+    </li>
+    <li>
+      <span class="eyebrow">2026</span>
+      <h3>ALICE in Thailand</h3>
+      <p>On my first assignment in Thailand, I built <a href="{{ '/#alice' | relative_url }}" tabindex="0">ALICE</a> to help sales teams follow up on WhatsApp conversations.</p>
+    </li>
+  </ol>
+</section>
 
-<h2>What I do for your business</h2>
-<div class="journey">
-<div class="jcard"><h3>WhatsApp CRM Solutions</h3><p>Conversations, follow-ups and sales flow in one place.</p></div>
-<div class="jcard"><h3>AI Automation</h3><p>RAG, AI agents and n8n pipelines that remove manual loops.</p></div>
-<div class="jcard"><h3>Platforms & ERP</h3><p>Dashboards, ERP and internal systems, shipped end to end.</p></div>
-</div>
-
-<p class="lead">On site: Indonesia, India, Thailand. Remote support to teams in Bangladesh, Egypt, UAE (Dubai), China, Mexico, Brazil, Malaysia, Vietnam, and Singapore.</p>
-<p>Email: profsyaeful@gmail.com · WhatsApp: <a href="https://wa.me/6283131372021?text=Hi%20Syaef%2C%20I%20saw%20your%20GitHub%20website%20and%20I%27m%20interested%20to%20contact%20you.">+62 831-3137-2021</a></p>
-
-
-<div class="qrbox"><img src="/assets/whatsapp-qr.png" alt="Scan to chat on WhatsApp" width="140" height="140"><p>Scan to chat on WhatsApp</p></div>
+<section class="section operations" id="operations" tabindex="-1" aria-labelledby="operations-title">
+  <h2 id="operations-title">IT <span class="accent">operations</span></h2>
+  <p>I manage infrastructure, security, vendors and budgets alongside software development. I’ve worked on site in Indonesia, India and Thailand, and supported teams remotely in Bangladesh, Egypt, the UAE (Dubai), China, Mexico, Brazil, Malaysia, Vietnam and Singapore.</p>
+  <a class="text-link" href="{{ '/#services' | relative_url }}" tabindex="0">How I work <span aria-hidden="true">→</span></a>
+</section>

@@ -1,0 +1,5 @@
+{% assign minutes = include.post.content | strip_html | number_of_words | plus: 179 | divided_by: 180 %}
+<span class="meta">
+  <time datetime="{{ include.post.date | date_to_xmlschema }}">{{ include.post.date | date: "%B %d, %Y" }}</time>
+  · {{ minutes | at_least: 1 }} min read
+</span>

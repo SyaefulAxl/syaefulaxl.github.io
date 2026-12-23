@@ -1,0 +1,18 @@
+{% assign count = include.limit | default: site.posts.size %}
+<ul class="post-list">
+  {% for post in site.posts limit:count %}
+    <li class="post-item">
+      <div>
+        {% include post-meta.html post=post %}
+        {% capture post_link %}<a class="post-link" tabindex="0" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>{% endcapture %}
+        {% if page.url == '/' %}<h3>{{ post_link }}</h3>{% else %}<h2>{{ post_link }}</h2>{% endif %}
+        <p>{{ post.description | default: post.excerpt | strip_html | truncate: 180 | escape }}</p>
+      </div>
+      {% if post.cover %}
+        {% assign load = "lazy" %}
+        {% if page.url == '/blog/' and forloop.first %}{% assign load = "eager" %}{% endif %}
+        {% include image.html name=post.cover decorative=true loading=load sizes="(max-width: 650px) 92vw, 310px" %}
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>

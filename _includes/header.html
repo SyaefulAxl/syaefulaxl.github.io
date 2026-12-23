@@ -1,0 +1,30 @@
+<header class="site-header">
+  <nav class="pillnav" aria-label="Main">
+    {% include site-links.html logo=true %}
+  </nav>
+  <div class="more">
+    <a href="#site-links" id="moreFallback" tabindex="0">More <span aria-hidden="true">↓</span></a>
+    <button id="moreBtn" type="button" aria-expanded="false" aria-controls="mega" hidden>
+      More <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true">
+        <path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      </svg>
+    </button>
+    <nav id="mega" class="mega" aria-label="More links" tabindex="-1" hidden>
+      <div>{% include site-links.html %}</div>
+      <div>
+        {% include profiles.html %}
+        <a href="{{ person.chat }}" tabindex="0">WhatsApp</a>
+        <a href="mailto:{{ person.email }}" tabindex="0">Email</a>
+      </div>
+    </nav>
+  </div>
+  <button id="themeToggle" type="button" aria-label="Switch to light theme" hidden>
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/>
+    </svg>
+    <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M21 14A9 9 0 1 1 10 3a7 7 0 0 0 11 11Z"/>
+    </svg>
+  </button>
+</header>

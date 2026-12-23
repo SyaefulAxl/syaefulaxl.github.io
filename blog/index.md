@@ -1,18 +1,15 @@
 ---
 layout: default
 title: Blog — Syaeful Aziz Zulkifli
-description: Notes on AI automation, business platforms, Linux servers and building products solo.
+description: Field notes by Syaeful on AI automation, business platforms, Linux servers and the decisions behind his projects.
+permalink: /blog/
+cover: post1
+cover_alt: A folder linked to a network of gold dots.
 ---
-# Featured <span class="grad">Posts</span>
+<header class="page-intro">
+  <p class="eyebrow">Blog</p>
+  <h1 id="featured-posts">Field <span class="accent">notes</span></h1>
+  <p class="lead">What I’ve learned building business software, automating manual tasks and running Linux servers.</p>
+</header>
 
-<p class="lead">Notes on AI automation, business platforms, Linux servers and building products solo.</p>
-
-<ul class="post-list">
-{% for post in site.posts %}
-<li><div><span class="meta">{{ post.date | date: "%B %d, %Y" }}</span><br>
-<a href="{{ post.url }}">{{ post.title }}</a>
-<p>{{ post.excerpt | strip_html | truncate: 160 }}</p>
-<span class="meta">◷ {{ post.content | number_of_words | divided_by: 180 | plus: 1 }} min read</span></div>
-<div class="thumb" style="background-image:url(/assets/{% if post.title contains "German" %}post2.webp{% elsif post.title contains "Hello" %}post1.webp{% else %}post3.webp{% endif %})"></div></li>
-{% endfor %}
-</ul>
+{% include posts.html %}

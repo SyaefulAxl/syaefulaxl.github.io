@@ -1,18 +1,35 @@
 ---
 layout: default
 title: Album — Syaeful Aziz Zulkifli
-description: Visual album of platforms, automation and builds by Syaeful Aziz Zulkifli.
+description: Six concept illustrations about Syaeful’s work in automation, business software, IT operations and searchable catalogs.
 permalink: /album/
+cover: hero
+cover_alt: Messages, workflow nodes and charts linked to a dashboard.
 ---
-# Album
-
-<p class="lead">A visual album of the platforms and systems I build — automation, WhatsApp CRM, ERP and AI.</p>
+<header class="page-intro">
+  <p class="eyebrow">Album</p>
+  <h1 id="album">Work in <span class="accent">illustrations</span></h1>
+  <p class="lead">These six concept illustrations tell the stories behind my projects and career. Choose one to explore the work.</p>
+</header>
 
 <div class="gallery">
-<figure><img src="/assets/hero.webp" alt="AI automation dashboard"><figcaption><b>AI Automation</b>Agents, pipelines and dashboards</figcaption></figure>
-<figure><img src="/assets/automate.webp" alt="Automation workflow"><figcaption><b>Automate</b>n8n, WhatsApp and document automation</figcaption></figure>
-<figure><img src="/assets/build.webp" alt="Building platforms"><figcaption><b>Build</b>ERP, CRM and production platforms</figcaption></figure>
-<figure><img src="/assets/operate.webp" alt="IT operations"><figcaption><b>Operate</b>IT operations, security and infrastructure</figcaption></figure>
-<figure><img src="/assets/post2.webp" alt="Interactive catalog"><figcaption><b>Kelheim Catalog</b>790 items from a German PDF</figcaption></figure>
-<figure><img src="/assets/post3.webp" alt="Career journey"><figcaption><b>15 Years</b>Network support to AI strategy</figcaption></figure>
+  {% for entry in site.data.illustrations %}
+    {% assign image_name = entry[0] %}
+    {% assign illustration = entry[1] %}
+    {% if illustration.url %}
+      {% assign load = 'lazy' %}
+      {% if forloop.first %}{% assign load = 'eager' %}{% endif %}
+      <a href="{{ illustration.url | relative_url }}" tabindex="0">
+        <figure>
+          <div class="frame">
+            {% include image.html name=image_name loading=load sizes="(max-width: 620px) 92vw, (max-width: 960px) 45vw, 358px" %}
+          </div>
+          <figcaption>
+            <strong>{{ illustration.title }} <span aria-hidden="true">→</span></strong>
+            {{ illustration.description }}
+          </figcaption>
+        </figure>
+      </a>
+    {% endif %}
+  {% endfor %}
 </div>
