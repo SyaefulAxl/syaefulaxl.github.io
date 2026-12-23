@@ -29,7 +29,14 @@
   td { min-width: 0; line-height: 1.55; }
   td:empty { display: none; }
   td, td span, td a { font-size: .94rem !important; }
-  img { display: block; max-width: 100%; height: auto; }
+  img { display: block; max-width: 100%; height: auto; aspect-ratio: auto; }
+  /* Let each social link expand to its text if the icon cannot be loaded. */
+  img:is([height="22"], [height="25"], [height="26"]) {
+    width: auto;
+    height: 26px;
+    font: 14px/26px Arial, sans-serif;
+    white-space: nowrap;
+  }
   td[width="23"], td[width="24"], td[width="25"], td[width="28"] { display: inline-flex; }
   tr:has(> td[width="23"]) { gap: .45rem; }
   a:focus-visible { outline: 2px solid #164991; outline-offset: 3px; }
