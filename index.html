@@ -715,6 +715,7 @@ html{scroll-behavior:smooth}section{padding-block:72px}.panel,.yearcard .inner,.
 html,body{overflow-x:clip!important}
 .proj{background:var(--panel)!important;border:1px solid var(--line);border-radius:20px;padding:32px}
 .yearcard .inner{padding-bottom:72px!important}.yearcard h3{margin-bottom:14px!important}.yearcard p{margin-top:0!important;line-height:1.55}
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1)}.reveal.inview{opacity:1;transform:none}
 </style>
 
               <defs>
@@ -967,4 +968,4 @@ document.querySelectorAll('.postrow').forEach(r=>r.onclick=e=>{const a=r.querySe
 let wi=0;const words=document.querySelectorAll('.words .word');
 if(words.length>1)setInterval(()=>{words.forEach((w,i)=>{w.classList.toggle('active',i===wi);w.style.transform=i===wi?'rotate(0) translateY(-8px) scale(1.03)':''});wi=(wi+1)%words.length},3200);
 </script>
-<script>document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('mega');m.classList.remove('open');m.style.display='';document.getElementById('moreBtn').focus()}})</script></body></html>
+<script>document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('mega');m.classList.remove('open');m.style.display='';document.getElementById('moreBtn').focus()}})</script><script>const ioR=new IntersectionObserver(e=>e.forEach(x=>x.target.classList.toggle('inview',x.isIntersecting)),{threshold:.15});document.querySelectorAll('section,.proj,.yearcard,.postrow,.word').forEach(el=>{el.classList.add('reveal');ioR.observe(el)})</script></body></html>
