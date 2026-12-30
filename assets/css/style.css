@@ -74,4 +74,4 @@ html,body{overflow-x:hidden;max-width:100%}
 .gallery{align-items:stretch}.gallery figure{height:100%}.gallery img{height:220px!important}
 .skip-link{position:absolute;left:-9999px}.skip-link:focus{left:12px;top:12px}
 body>a:first-child{position:absolute;left:-9999px}header button{position:static}
-header{position:relative}header button{position:absolute;right:24px;top:18px}
+header{position:relative}
