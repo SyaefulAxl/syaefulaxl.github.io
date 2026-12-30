@@ -4,7 +4,7 @@
     <h3 id="{{ project.id }}-title">{{ project.name }}</h3>
     <span>{{ project.field }}</span>
   </div>
-  {% include preview.html name=project.id art=project sizes="(max-width: 760px) calc(88vw - 34px), (max-width: 1280px) 50vw, 640px" %}
+  {% include preview.html name=project.id art=project sizes="(max-width: 840px) 88vw, (max-width: 1280px) 50vw, 616px" %}
   <p>{{ project.description }}</p>
   <div class="project-action">
     {% if project.id == 'kelheim' %}

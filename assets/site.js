@@ -99,6 +99,7 @@
     });
   }
 
+  let updateMotion;
   const dialogs = 'HTMLDialogElement' in window && !!HTMLDialogElement.prototype.showModal;
   if (dialogs) {
     for (const dialog of document.querySelectorAll('dialog')) {
@@ -133,6 +134,7 @@
       filterSearch();
       find.focus({ preventScroll: true });
       search.showModal();
+      updateMotion?.();
       query.select();
     });
     search.addEventListener('input', filterSearch);
@@ -185,6 +187,7 @@
         event.preventDefault();
         showSlide(i);
         viewer.showModal();
+        updateMotion?.();
       });
     });
     document.getElementById('previous').addEventListener('click', () => showSlide(index - 1));
@@ -199,14 +202,18 @@
   }
 
   const pointerEffects = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-  for (const item of document.querySelectorAll('.hero .btn, .preview')) {
+  for (const item of document.querySelectorAll('.hero .btn, .preview, .workflow')) {
     item.addEventListener('pointermove', event => {
       if (!pointerEffects.matches || event.pointerType === 'touch') return;
       const rect = item.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width;
       const y = (event.clientY - rect.top) / rect.height;
       const style = item.style;
-      if (item.classList.contains('preview')) {
+      if (item.classList.contains('workflow')) {
+        if (!item.classList.contains('running')) return;
+        style.setProperty('--pitch', `${(0.5 - y) * 8}deg`);
+        style.setProperty('--turn', `${(x - 0.5) * 10}deg`);
+      } else if (item.classList.contains('preview')) {
         style.setProperty('--x', `${x * 100}%`);
         style.setProperty('--y', `${y * 100}%`);
         style.setProperty('--rx', `${(0.5 - y) * 4}deg`);
@@ -217,58 +224,154 @@
       }
     });
     item.addEventListener('pointerleave', () => {
-      for (const key of ['mx', 'my', 'rx', 'ry', 'x', 'y']) item.style.removeProperty(`--${key}`);
+      for (const key of ['mx', 'my', 'rx', 'ry', 'x', 'y', 'pitch', 'turn']) item.style.removeProperty(`--${key}`);
     });
   }
 
   const landscape = document.getElementById('landscape');
-  if (dialogs && landscape) {
+  if (landscape && 'IntersectionObserver' in window) {
+    const workflow = document.getElementById('workflow');
+    const machine = workflow.querySelector('.machine');
+    const flowMotion = document.getElementById('flow-motion');
+    const motion = document.getElementById('motion');
+    const view = document.getElementById('landscape-view');
+    const slot = landscape.parentElement;
     const explore = document.getElementById('explore');
     const checklist = document.getElementById('checklist');
-    const controls = document.getElementById('controls');
+    const slider = document.getElementById('viewpoint');
     const unavailable = document.getElementById('unavailable');
+    const slow = document.getElementById('slow');
     const stage = landscape.querySelector('.stage');
-    let session;
-    explore.hidden = false;
-    explore.addEventListener('click', async () => {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const visible = new Set();
+    let session, render, playFlow, playScene;
+    let suspended = false;
+    let retry = 0;
+
+    function wantsScene() {
+      return unavailable.hidden && (playScene ?? !(reduced.matches || navigator.connection?.saveData));
+    }
+
+    function dispose() {
       session?.abort();
+      session = render = undefined;
+      checklist.hidden = slider.disabled = true;
+    }
+
+    async function load() {
       const controller = new AbortController();
       session = controller;
       const { signal } = controller;
       checklist.hidden = false;
       for (const item of checklist.children) item.classList.remove('ready');
-      controls.hidden = unavailable.hidden = true;
-      stage.style.backgroundImage = `url("${document.querySelector('.scenery img').currentSrc}")`;
-      explore.focus({ preventScroll: true });
-      landscape.showModal();
       function fallback() {
         if (signal.aborted) return;
-        controller.abort();
-        checklist.hidden = controls.hidden = true;
+        dispose();
         unavailable.hidden = false;
+        updateMotion();
       }
-      const timeout = setTimeout(fallback, 15000);
-      signal.addEventListener('abort', () => clearTimeout(timeout));
-      try {
-        const scene = await import(landscape.dataset.module);
-        if (signal.aborted || !landscape.open) return;
-        checklist.children[0].classList.add('ready');
-        scene.start(stage, signal, fallback, step => {
-          checklist.children[step].classList.add('ready');
-          if (step === 2) {
-            clearTimeout(timeout);
-            checklist.hidden = true;
-            controls.hidden = false;
-          }
-        });
-      } catch {
+      function pauseSlowScene() {
+        if (playScene) return;
+        playScene = false;
+        slow.hidden = false;
+        updateMotion();
+      }
+      function failedImport() {
+        if (signal.aborted) return;
+        retry++;
         fallback();
       }
+      const timeout = setTimeout(failedImport, 15000);
+      signal.addEventListener('abort', () => clearTimeout(timeout));
+      try {
+        // A failed module fetch can stay cached for the lifetime of the page.
+        const scene = await import(landscape.dataset.module + (retry ? `&retry=${retry}` : ''));
+        if (signal.aborted) return;
+        checklist.children[0].classList.add('ready');
+        render = scene.start(stage, signal, fallback, pauseSlowScene, step => {
+          checklist.children[step].classList.add('ready');
+        });
+        if (signal.aborted) return;
+        clearTimeout(timeout);
+        checklist.hidden = true;
+        slider.disabled = false;
+        updateMotion();
+      } catch {
+        failedImport();
+      }
+    }
+
+    updateMotion = () => {
+      const active = !suspended && !document.hidden;
+      const inline = active && !document.querySelector('dialog[open]');
+      const flow = playFlow ?? !reduced.matches;
+      const scene = wantsScene();
+      const onScreen = (inline && visible.has(stage)) || (active && view.open);
+      workflow.classList.toggle('animated', flow || !reduced.matches);
+      workflow.classList.toggle('running', flow && inline && visible.has(machine));
+      flowMotion.toggleAttribute('data-paused', !flow);
+      flowMotion.dataset.tip = flow ? 'Pause automation' : 'Play automation';
+      flowMotion.setAttribute('aria-label', flowMotion.dataset.tip);
+      motion.textContent = !unavailable.hidden ? 'Retry' : scene ? 'Pause' : 'Play';
+      if (render) render(onScreen, scene);
+      else if (onScreen && scene) {
+        if (!session) load();
+      } else if (session) dispose();
+    };
+
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      updateMotion();
     });
-    landscape.addEventListener('close', () => {
-      if (!landscape.open) session?.abort();
+    observer.observe(machine);
+    observer.observe(stage);
+    flowMotion.hidden = document.getElementById('controls').hidden = false;
+    flowMotion.addEventListener('click', () => {
+      playFlow = flowMotion.hasAttribute('data-paused');
+      updateMotion();
     });
-    window.addEventListener('pagehide', () => session?.abort());
+    motion.addEventListener('click', () => {
+      playScene = !wantsScene();
+      unavailable.hidden = slow.hidden = true;
+      updateMotion();
+    });
+    reduced.addEventListener('change', () => {
+      if (reduced.matches) {
+        if (playScene) playScene = undefined;
+        if (playFlow) playFlow = undefined;
+      }
+      updateMotion();
+    });
+    if (dialogs) {
+      explore.hidden = false;
+      explore.addEventListener('click', () => {
+        slot.style.height = `${slot.offsetHeight}px`;
+        explore.focus({ preventScroll: true });
+        view.append(landscape);
+        view.showModal();
+        updateMotion();
+      });
+      view.addEventListener('close', () => {
+        if (view.open) return;
+        slot.append(landscape);
+        slot.style.height = '';
+      });
+      for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', updateMotion);
+    }
+    document.addEventListener('visibilitychange', updateMotion);
+    window.addEventListener('pagehide', () => {
+      suspended = true;
+      dispose();
+      updateMotion();
+    });
+    window.addEventListener('pageshow', () => {
+      suspended = false;
+      updateMotion();
+    });
+    updateMotion();
   }
 
   const category = document.getElementById('sample-category');

@@ -101,13 +101,22 @@ def check(root):
                 if sum("data-title" in tag for tag in doc.tags["a"]) != expected:
                     problems.append(f"{url}: expected {expected} illustration previews")
             if url == "/":
-                required.update({"alice", "kelheim", "stng", "texiq", "workflow", "services", "landscape"})
-                if not any(tag.get("data-module") for tag in doc.tags["dialog"]):
-                    problems.append("/: missing optional landscape module")
+                order = ["workflow", "services", "posts-title", "career", "projects", "feedback", "bandung"]
+                required.update(order + ["alice", "kelheim", "stng", "texiq", "flow-motion",
+                                         "landscape", "landscape-view", "viewpoint", "motion", "explore"])
+                if [item for item in doc.ids if item in order] != order:
+                    problems.append("/: portfolio sections missing or out of order")
+                for target in ("#projects", "#bandung"):
+                    if not any(link.get("href") == target for link in doc.tags["a"]):
+                        problems.append(f"/: missing shortcut to {target}")
+                if not any(tag.get("id") == "landscape" and tag.get("data-module") for tag in doc.tags["div"]):
+                    problems.append("/: missing inline landscape module")
+                if not any("bandung-" in img.get("src", "") for img in doc.tags["img"]):
+                    problems.append("/: missing landscape fallback")
             if required.difference(doc.ids):
                 problems.append(f"{url}: missing {sorted(required.difference(doc.ids))}")
             if any("three-r" in s.get("src", "") or "landscape.js" in s.get("src", "") for s in doc.tags["script"]):
-                problems.append(f"{url}: 3D scripts must load only on request")
+                problems.append(f"{url}: defer landscape scripts until the scene is visible")
         for img in doc.tags["img"]:
             if "alt" not in img or (url in PAGES and not (img.get("width") and img.get("height"))):
                 problems.append(f"{url}: check image alt text and dimensions")

@@ -1,4 +1,5 @@
-import * as THREE from './vendor/three-r188.min.js';
+const retry = new URL(import.meta.url).searchParams.get('retry');
+const THREE = await import('./vendor/three-r188.min.js' + (retry ? `?retry=${retry}` : ''));
 
 // One repeating noise field supplies both the rock texture and the cloud volume.
 function textures() {
@@ -145,7 +146,7 @@ function traffic(time) {
   return particles;
 }
 
-export function start(stage, signal, fallback, ready) {
+export function start(stage, signal, fallback, pauseSlowScene, ready) {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('webgl2', { powerPreference: 'low-power', antialias: false, alpha: false });
   if (!context) return fallback();
@@ -153,14 +154,12 @@ export function start(stage, signal, fallback, ready) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(48, 1, .1, 80);
   const slider = document.getElementById('viewpoint');
-  const motion = document.getElementById('motion');
   const fps = document.getElementById('fps');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const time = { value: 0 }, aspect = { value: 1 }, heading = { value: 0 };
   const { clouds, rock } = textures();
   const resize = new ResizeObserver(size);
   let frame = 0, previous = 0, frames = 0, sample = 0;
-  let paused = reduced.matches;
+  let visible = false, playing = false, slowSamples = 0;
   signal.addEventListener('abort', () => {
     cancelAnimationFrame(frame);
     resize.disconnect();
@@ -184,7 +183,7 @@ export function start(stage, signal, fallback, ready) {
   scene.add(traffic(time));
 
   function draw() {
-    if (signal.aborted || document.hidden || !stage.closest('dialog').open) return;
+    if (!visible || signal.aborted || document.hidden) return;
     const x = slider.valueAsNumber / 100 + .11 * Math.sin(time.value * .25);
     heading.value = x;
     camera.position.set(x * 2.15, 3.12, 7);
@@ -196,7 +195,7 @@ export function start(stage, signal, fallback, ready) {
     }
   }
   function tick(now) {
-    if (paused || document.hidden || signal.aborted || !stage.closest('dialog').open) return;
+    if (!playing || document.hidden || signal.aborted) return;
     const elapsed = now - previous;
     if (elapsed >= 1000 / 30 - .1) {
       previous = now;
@@ -204,25 +203,32 @@ export function start(stage, signal, fallback, ready) {
       draw();
       frames++;
       if (now - sample >= 1000) {
-        fps.textContent = `${Math.round(1000 * frames / (now - sample))} fps`;
+        const rate = Math.round(1000 * frames / (now - sample));
+        fps.textContent = `${rate} fps`;
+        slowSamples = rate < 10 ? slowSamples + 1 : 0;
+        if (slowSamples === 2) pauseSlowScene();
         sample = now;
         frames = 0;
       }
     }
-    if (!signal.aborted) frame = requestAnimationFrame(tick);
+    if (playing && !signal.aborted) frame = requestAnimationFrame(tick);
   }
-  function sync() {
+  function sync(onScreen, play) {
+    if (visible === onScreen && playing === (onScreen && play)) return;
+    visible = onScreen;
+    playing = visible && play;
     cancelAnimationFrame(frame);
-    motion.textContent = paused ? 'Play' : 'Pause';
     fps.textContent = '';
-    if (document.hidden || signal.aborted) return;
+    if (!visible || signal.aborted) return;
+    size();
     previous = sample = performance.now();
-    frames = 0;
-    if (!paused) frame = requestAnimationFrame(tick);
+    frames = slowSamples = 0;
+    if (playing && !signal.aborted) frame = requestAnimationFrame(tick);
   }
   function size() {
+    if (!visible || signal.aborted) return;
     const width = stage.clientWidth, height = stage.clientHeight;
-    if (!width || !height || signal.aborted) return;
+    if (!width || !height) return;
     const budget = width < 680 ? 230400 : 460800;
     const scale = Math.min(devicePixelRatio, 1.5, Math.sqrt(budget / (width * height)));
     const w = Math.floor(width * scale), h = Math.floor(height * scale);
@@ -232,8 +238,7 @@ export function start(stage, signal, fallback, ready) {
     camera.updateProjectionMatrix();
     draw();
   }
-  slider.value = '0';
-  slider.addEventListener('input', () => { if (paused) draw(); }, { signal });
+  slider.addEventListener('input', () => { if (!playing) draw(); }, { signal });
   let origin;
   canvas.addEventListener('pointerdown', event => {
     canvas.setPointerCapture(event.pointerId);
@@ -242,18 +247,10 @@ export function start(stage, signal, fallback, ready) {
   canvas.addEventListener('pointermove', event => {
     if (!canvas.hasPointerCapture(event.pointerId)) return;
     slider.value = (origin - event.clientX) * 200 / canvas.clientWidth;
-    if (paused) draw();
-  }, { signal });
-  motion.addEventListener('click', () => { paused = !paused; sync(); }, { signal });
-  reduced.addEventListener('change', () => { if (reduced.matches) { paused = true; sync(); } }, { signal });
-  document.addEventListener('visibilitychange', () => {
-    sync();
-    if (paused) draw();
+    if (!playing) draw();
   }, { signal });
   stage.append(canvas);
-  size();
-  if (signal.aborted) return;
   resize.observe(stage);
   ready(2);
-  sync();
+  return sync;
 }

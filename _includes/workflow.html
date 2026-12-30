@@ -1,53 +1,82 @@
 <figure class="workflow" id="workflow" tabindex="-1">
-  <div class="flow-board">
-    <svg id="ai-automation-flow-svg" viewBox="0 0 760 236" fill="none" role="img" aria-label="A workflow routes chat messages to an AI agent. The results go into a database and a sales dashboard.">
-      <g stroke="#ffbf4a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="7 9" class="flow-lines">
-        <path d="M124 118C178 118 162 60 205 60M124 118C178 118 162 176 205 176"/>
-        <path d="M257 118H322M438 118H492M563 118H613"/>
-      </g>
-      <g fill="#ffbf4a">
-        <circle cx="286" cy="118" r="4"/><circle cx="464" cy="118" r="4"/><circle cx="589" cy="118" r="4"/>
-      </g>
-      <g stroke-width="2">
-        <rect x="12" y="39" width="110" height="42" rx="10" fill="#232323" stroke="#575145"/>
-        <path d="M27 55H84M27 66H103" stroke="#d0cac0" stroke-width="5"/>
-        <rect x="26" y="96" width="108" height="44" rx="10" fill="#362305" stroke="#f5b544"/>
-        <path d="M40 112H106M40 124H88" stroke="#f5b544" stroke-width="5"/>
-        <rect x="12" y="155" width="102" height="38" rx="10" fill="#232323" stroke="#575145"/>
-        <path d="M27 174H91" stroke="#b4aa9e" stroke-width="5"/>
-      </g>
-      <g stroke-width="2" stroke="#79684b" fill="#1d1c1a">
-        <path d="M228 60V176"/>
-        <circle cx="228" cy="60" r="21"/>
-        <path d="M230 48 220 62H227L225 72 236 57H229Z" fill="#f5b544" stroke="none"/>
-        <circle cx="228" cy="118" r="28" stroke="#f5b544"/>
-        <path d="M228 104 242 118 228 132 214 118Z" stroke="#f4f1ea"/>
-        <circle cx="228" cy="176" r="21"/>
-        <path d="M219 175 226 182 238 169" stroke="#6ee7b7" stroke-width="3"/>
-      </g>
-      <g stroke="#f5b544" stroke-width="2">
-        <circle cx="380" cy="118" r="74" opacity=".24"/>
-        <rect x="324" y="62" width="112" height="112" rx="22" fill="#181612"/>
-        <path d="M380 78 415 98V138L380 158 345 138V98Z" fill="#332306"/>
-        <circle cx="380" cy="118" r="11" fill="#f5b544"/>
-      </g>
-      <g stroke-width="2" stroke="#79684b">
-        <path d="M493 83V153C493 169 565 169 565 153V83" fill="#222"/>
-        <path d="M493 108C493 124 565 124 565 108M493 132C493 148 565 148 565 132"/>
-        <ellipse cx="529" cy="83" rx="36" ry="12" fill="#161616" stroke="#f5b544"/>
-        <circle cx="508" cy="126" r="3" fill="#f5b544" stroke="none"/>
-        <circle cx="508" cy="150" r="3" fill="#6ee7b7" stroke="none"/>
-      </g>
-      <rect x="614" y="45" width="132" height="146" rx="14" fill="#151515" stroke="#655c4e" stroke-width="2"/>
-      <path d="M630 65H673M630 77H708" stroke="#e8e5dc" stroke-width="5"/>
-      <circle cx="726" cy="65" r="4" fill="#6ee7b7"/>
-      <path d="M630 94H731" stroke="#413b33" stroke-width="2"/>
-      <path d="M638 175V140M659 175V128M701 175V134" stroke="#66583e" stroke-width="14"/>
-      <path d="M680 175V117M722 175V106" stroke="#f5b544" stroke-width="14"/>
-    </svg>
-    <div class="flow-labels" aria-hidden="true">
-      <span>Chat</span><span>Workflow</span><strong>AI agent</strong><span>Database</span><span>Dashboard</span>
+  <div class="machine" role="img" aria-label="WhatsApp messages travel through Syaef’s AI workflow. It saves the results in a database and updates the sales dashboard.">
+    <div class="board" aria-hidden="true">
+      <svg id="ai-automation-flow-svg" viewBox="0 0 600 600" fill="none" stroke-linecap="round">
+        <defs>
+          <path id="input-route" d="M150 180H259Q271 180 271 192V252M150 180V278Q150 290 162 290H245"/>
+          <path id="data-route" d="M324 237V156Q324 144 336 144H438M438 144V246Q438 258 426 258H360"/>
+          <path id="output-route" d="M355 314H428Q440 314 440 326V420M325 355V408Q325 420 337 420H440"/>
+          <path id="task-route" d="M257 355V438Q257 450 245 450H168M168 450V341Q168 329 180 329H240"/>
+          <g id="traces">
+            <use href="#input-route"/><use href="#data-route"/>
+            <use href="#output-route"/><use href="#task-route"/>
+          </g>
+          <path id="contacts" stroke-width="5" stroke-dasharray="2 9" d="M232 219H368M219 232V368M232 381H368M381 232V368"/>
+        </defs>
+        <g class="wires" stroke-width="1.5">
+          <rect x="66" y="66" width="468" height="468" rx="40" stroke-dasharray="3 8"/>
+          <path d="M95 186H80V339Q80 351 92 351H123V452H161M112 398H93V481Q93 496 108 496H175M141 132V96Q141 88 149 88H366M186 130H286Q298 130 298 142V230M460 207H511V351M455 280H476V402M468 439H514V481Q514 493 502 493H383M445 460H290Q280 460 280 450V372M303 373V500H228M181 279H226M206 307H113V218M363 338H397Q410 338 410 351V418"/>
+          <rect x="207" y="207" width="186" height="186" rx="26"/>
+          <circle cx="438" cy="144" r="77"/><circle cx="438" cy="144" r="84" stroke-dasharray="1 9"/>
+          <g fill="currentColor" stroke="none">
+            <circle cx="112" cy="398" r="4"/><circle cx="511" cy="351" r="4"/>
+            <circle cx="206" cy="307" r="4"/><circle cx="383" cy="493" r="4"/>
+            <circle cx="228" cy="500" r="4"/><circle cx="366" cy="88" r="4"/>
+          </g>
+        </g>
+        <use href="#traces" stroke="var(--trace)" stroke-width="2.5"/>
+        <g class="flow-lines" stroke-width="5" stroke="var(--signal)" stroke-dasharray="18 174">
+          <use href="#input-route"/><use href="#data-route"/>
+          <use href="#output-route"/><use href="#task-route"/>
+        </g>
+        <use href="#contacts" stroke="var(--signal)"/>
+      </svg>
+      <div class="module inbox">
+        <svg viewBox="0 0 120 120" fill="none" stroke-linecap="round">
+          <path d="M19 14h59a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10H32L9 68V24a10 10 0 0 1 10-10Z" fill="var(--raised)" stroke="var(--edge)" stroke-width="2"/>
+          <path d="M24 29h49M24 41h30" stroke="var(--muted)" stroke-width="5"/>
+          <g class="message">
+            <path d="M44 59h57a10 10 0 0 1 10 10v42L91 99H44a10 10 0 0 1-10-10V69a10 10 0 0 1 10-10Z" fill="#ffc15c"/>
+            <path d="M48 79h15M74 79h22" stroke="#4a3011" stroke-width="5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="database">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="module relay">
+        <svg viewBox="0 0 140 88" fill="var(--panel)" stroke="var(--edge)" stroke-width="3">
+          <path d="M24 44H56Q65 44 65 35V29Q65 20 74 20H110M55 44Q65 44 65 53V59Q65 68 74 68H110" fill="none" stroke="var(--signal)"/>
+          <circle cx="22" cy="44" r="13"/><circle cx="110" cy="20" r="12"/>
+          <circle cx="110" cy="68" r="12" fill="var(--signal)" stroke="none"/>
+          <path d="m104 68 4 4 8-8" stroke="var(--bg)" fill="none"/>
+        </svg>
+      </div>
+      <div class="module report">
+        <svg viewBox="0 0 120 120" fill="none" stroke-linecap="round">
+          <path d="M13 16H57M13 29H42" stroke="var(--muted)" stroke-width="5"/>
+          <path d="M13 46H107M13 74H107M13 103H107" stroke="var(--edge)" stroke-width="1.5"/>
+          <circle cx="101" cy="17" r="6" fill="var(--signal)"/>
+          <g fill="var(--signal)" class="chart">
+            <rect x="15" y="78" width="16" height="25" rx="3" opacity=".4"/>
+            <rect x="40" y="57" width="16" height="46" rx="3" opacity=".7"/>
+            <rect x="65" y="68" width="16" height="35" rx="3" opacity=".45"/>
+            <rect x="90" y="37" width="16" height="66" rx="3"/>
+          </g>
+        </svg>
+      </div>
+      <div class="module processor">
+        <span></span>
+        <img src="{{ '/assets/logo-saz.svg' | relative_url }}" width="100" height="100" alt="">
+      </div>
     </div>
   </div>
-  <figcaption>From chat to sales dashboard</figcaption>
+  <figcaption>
+    <span>WhatsApp</span> {% include icon.html name="next" %}
+    <span>AI agent</span> {% include icon.html name="next" %}
+    <span>Dashboard</span>
+    <button id="flow-motion" class="icon-btn" type="button" aria-label="Pause automation" data-tip="Pause automation" hidden>
+      {% include icon.html name="pause" %}{% include icon.html name="play" %}
+    </button>
+  </figcaption>
 </figure>
