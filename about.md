@@ -22,23 +22,7 @@ permalink: /about/
 <section class="section" id="experience" tabindex="-1" aria-labelledby="experience-title">
   <h2 id="experience-title">Career <span class="accent">timeline</span></h2>
   <p class="lead">My first projects included a Samba server at school and a captive portal for network access in college. Here are a few milestones since then.</p>
-  <ol class="cards timeline">
-    <li>
-      <span class="eyebrow">2023</span>
-      <h3>India onboarding</h3>
-      <p>I went to India to learn how the business worked on the ground before leading IT there.</p>
-    </li>
-    <li>
-      <span class="eyebrow">2024–2025</span>
-      <h3>AI and automation</h3>
-      <p>I worked with retrieval-augmented generation, AI agents, WhatsApp automation and knowledge services.</p>
-    </li>
-    <li>
-      <span class="eyebrow">2026</span>
-      <h3>ALICE in Thailand</h3>
-      <p>On my first assignment in Thailand, I built <a href="{{ '/#alice' | relative_url }}" tabindex="0">ALICE</a> to help sales teams follow up on WhatsApp conversations.</p>
-    </li>
-  </ol>
+  {% include timeline.html %}
 </section>
 
 <section class="section operations" id="operations" tabindex="-1" aria-labelledby="operations-title">

@@ -5,6 +5,7 @@ layout: default
   <header>
     {% include post-meta.html post=page %}
     <h1>{{ page.title | escape }}</h1>
+    {% if page.cover %}{% include image.html name=page.cover loading="eager" sizes="(max-width: 820px) 90vw, 720px" %}{% endif %}
   </header>
   {{ content }}
   <nav class="actions post-nav" aria-label="After this article">

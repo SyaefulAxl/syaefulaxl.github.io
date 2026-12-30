@@ -1,0 +1,18 @@
+<dialog id="landscape" aria-labelledby="landscape-title" data-module="{{ '/assets/landscape.js' | relative_url }}?v={{ site.time | date: '%s' }}">
+  <div class="dialog-bar">
+    <h2 id="landscape-title">Bandung highlands</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close landscape" autofocus>{% include icon.html name="close" %}</button>
+  </div>
+  <div class="stage" role="img" aria-label="A landscape inspired by Bandung at dawn, with light trails winding between misty mountain ridges."></div>
+  <div class="hud">
+    <ol id="checklist" aria-label="Loading landscape" aria-live="polite">
+      <li>3D engine</li><li>Terrain and clouds</li><li>Light trails</li>
+    </ol>
+    <p id="unavailable" role="status" hidden>3D is unavailable here. Showing the still illustration.</p>
+    <div id="controls" hidden>
+      <label>Viewpoint <input id="viewpoint" type="range" min="-100" max="100" value="0" step="5"></label>
+      <span id="fps" aria-hidden="true"></span>
+      <button type="button" id="motion" class="btn">Pause</button>
+    </div>
+  </div>
+</dialog>

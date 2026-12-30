@@ -7,22 +7,27 @@
       if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
     } catch { /* Storage is optional. */ }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Caveat:wght@500;700&amp;display=swap">
+  <link rel="preload" href="{{ '/assets/fonts/inter-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {% if page.url == '/' %}
   <link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {% endif %}
   <script defer src="{{ '/assets/site.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 </head>
-<body id="top">
+<body id="top"{% if page.url == '/' %} class="home"{% endif %}>
   <a class="skip" href="#main" tabindex="0">Skip to content</a>
   {% assign person = site.data.person %}
   {% include header.html %}
-  <main id="main" class="wrap" tabindex="-1">
+  <main id="main"{% unless page.url == '/' %} class="wrap"{% endunless %} tabindex="-1">
     {{ content }}
   </main>
   {% include footer.html %}
+  {% include search.html %}
+  {% if page.url == '/' or page.url == '/album/' %}
+    {% include lightbox.html %}
+  {% endif %}
+  {% if page.url == '/' %}
+    {% include landscape.html %}
+  {% endif %}
 </body>
 </html>

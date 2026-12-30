@@ -49,7 +49,7 @@ class Document(HTMLParser):
         self.tags[tag].append(attrs)
         if "id" in attrs:
             self.ids.append(attrs["id"])
-        for key in ("href", "src"):
+        for key in ("href", "src", "data-module"):
             if attrs.get(key):
                 self.links.append(attrs[key])
         if attrs.get("srcset"):
@@ -89,6 +89,25 @@ def check(root):
                 problems.append(f"{url}: missing navigation disclosure")
             if not any(a.get("aria-current") for a in doc.tags["a"]):
                 problems.append(f"{url}: missing current navigation item")
+            for tag in doc.tags["button"] + doc.tags["select"]:
+                if "aria-controls" in tag and tag["aria-controls"] not in doc.ids:
+                    problems.append(f"{url}: missing target for {tag['aria-controls']}")
+            required = {"top", "main", "moreBtn", "moreFallback", "themeToggle", "search", "site-links", "contact"}
+            if url == "/about/":
+                required.update({"experience", "operations"})
+            if url in {"/", "/album/"}:
+                required.add("viewer")
+                expected = 4 if url == "/" else 6
+                if sum("data-title" in tag for tag in doc.tags["a"]) != expected:
+                    problems.append(f"{url}: expected {expected} illustration previews")
+            if url == "/":
+                required.update({"alice", "kelheim", "stng", "texiq", "workflow", "services", "landscape"})
+                if not any(tag.get("data-module") for tag in doc.tags["dialog"]):
+                    problems.append("/: missing optional landscape module")
+            if required.difference(doc.ids):
+                problems.append(f"{url}: missing {sorted(required.difference(doc.ids))}")
+            if any("three-r" in s.get("src", "") or "landscape.js" in s.get("src", "") for s in doc.tags["script"]):
+                problems.append(f"{url}: 3D scripts must load only on request")
         for img in doc.tags["img"]:
             if "alt" not in img or (url in PAGES and not (img.get("width") and img.get("height"))):
                 problems.append(f"{url}: check image alt text and dimensions")

@@ -1,4 +1,4 @@
-{%- assign art = site.data.illustrations[include.name] -%}
+{%- assign art = include.art | default: site.data.illustrations[include.name] -%}
 {%- assign path = '/assets/images/' | append: include.name | relative_url -%}
 <img src="{{ path }}-640.webp"
   srcset="{{ path }}-320.webp 320w, {{ path }}-640.webp 640w, {{ path }}-960.webp 960w"

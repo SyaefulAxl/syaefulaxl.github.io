@@ -1,18 +1,38 @@
 ---
 layout: default
 title: Album — Syaeful Aziz Zulkifli
-description: Visual album of platforms, automation and builds by Syaeful Aziz Zulkifli.
+description: Browse interface concepts for ALICE, Kelheim, STNG and TexIQ alongside illustrations from my catalog and career stories.
 permalink: /album/
+cover: hero
+cover_alt: Messages, workflow nodes and charts linked to a dashboard.
 ---
-# Album
-
-<p class="lead">A visual album of the platforms and systems I build — automation, WhatsApp CRM, ERP and AI.</p>
-
+<header class="page-intro">
+  <p class="eyebrow">Album</p>
+  <h1 id="album">Work in <span class="accent">illustrations</span></h1>
+  <p class="lead">These interface concepts use sample data. Enlarge an image or follow its caption to the project or story.</p>
+</header>
 <div class="gallery">
-<figure><img src="/assets/alice-shot.webp" alt="AI automation dashboard"><figcaption><b>AI Automation</b> — Agents, pipelines and dashboards</figcaption></figure>
-<figure><img src="/assets/texiq-shot.webp" alt="Automation workflow"><figcaption><b>Automate</b> — n8n, WhatsApp and document automation</figcaption></figure>
-<figure><img src="/assets/stng-shot.webp" alt="Building platforms"><figcaption><b>Build</b> — ERP, CRM and production platforms</figcaption></figure>
-<figure><img src="/assets/kelheim-shot.webp" alt="IT operations"><figcaption><b>Operate</b> — IT operations, security and infrastructure</figcaption></figure>
-<figure><img src="/assets/post2.webp" alt="Interactive catalog"><figcaption><b>Kelheim Catalog</b> — 790 items from a German PDF</figcaption></figure>
-<figure><img src="/assets/post3.webp" alt="Career journey"><figcaption><b>15 Years</b> — Network support to AI strategy</figcaption></figure>
+  {% assign album_sizes = '(max-width: 620px) 94vw, (max-width: 960px) 45vw, 392px' %}
+  {% for project in site.data.projects %}
+    {% assign load = 'lazy' %}
+    {% if forloop.first %}{% assign load = 'eager' %}{% endif %}
+    <figure>
+      {% include preview.html name=project.id art=project sizes=album_sizes loading=load %}
+      <figcaption>
+        <a href="{{ '/' | relative_url }}#{{ project.id }}" tabindex="0">{{ project.name }} {% include icon.html name="next" %}</a>
+        {{ project.field }}
+      </figcaption>
+    </figure>
+  {% endfor %}
+  {% assign stories = 'post2,post3' | split: ',' %}
+  {% for key in stories %}
+    {% assign story = site.data.illustrations[key] %}
+    <figure>
+      {% include preview.html name=key art=story sizes=album_sizes %}
+      <figcaption>
+        <a href="{{ story.url | relative_url }}" tabindex="0">{{ story.title }} {% include icon.html name="next" %}</a>
+        {{ story.description }}
+      </figcaption>
+    </figure>
+  {% endfor %}
 </div>

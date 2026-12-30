@@ -11,7 +11,7 @@
       {% if post.cover %}
         {% assign load = "lazy" %}
         {% if page.url == '/blog/' and forloop.first %}{% assign load = "eager" %}{% endif %}
-        {% include image.html name=post.cover decorative=true loading=load sizes="(max-width: 650px) 92vw, 310px" %}
+        {% include image.html name=post.cover decorative=true loading=load sizes="(max-width: 650px) 90vw, 352px" %}
       {% endif %}
     </li>
   {% endfor %}

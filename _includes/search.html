@@ -1,0 +1,26 @@
+<dialog id="search" aria-label="Search projects and articles">
+  <div class="prompt">
+    {% include icon.html name="search" %}
+    <input type="search" id="query" aria-label="Search projects and articles" placeholder="Search" autocomplete="off" autofocus>
+    <button type="button" class="icon-btn" data-close aria-label="Close search">{% include icon.html name="close" %}</button>
+  </div>
+  <fieldset class="segments">
+    <legend class="sr-only">Search in</legend>
+    <label><input type="radio" name="scope" value="all" checked><span>All</span></label>
+    <label><input type="radio" name="scope" value="project"><span>Projects</span></label>
+    <label><input type="radio" name="scope" value="article"><span>Articles</span></label>
+  </fieldset>
+  <p id="matches" role="status"></p>
+  <div class="results">
+    {% for project in site.data.projects %}
+      <a tabindex="0" href="{{ '/' | relative_url }}#{{ project.id }}" data-kind="project" data-keywords="{{ project.description | escape }} {{ project.tools | escape }}">
+        <span>{{ project.name }}<small>{{ project.field }}</small></span>{% include icon.html name="next" %}
+      </a>
+    {% endfor %}
+    {% for post in site.posts %}
+      <a tabindex="0" href="{{ post.url | relative_url }}" data-kind="article" data-keywords="{{ post.description | escape }} {{ post.tags | join: ' ' | escape }}">
+        <span>{{ post.title | escape }}<small>Article · {{ post.date | date: "%b %d, %Y" }}</small></span>{% include icon.html name="next" %}
+      </a>
+    {% endfor %}
+  </div>
+</dialog>

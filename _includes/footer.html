@@ -20,7 +20,11 @@
       <div class="contact" id="contact">
         <h2>Work with me</h2>
         <p>Open to remote work.</p>
-        <a href="mailto:{{ person.email }}" tabindex="0">{{ person.email }}</a>
+        <div class="email">
+          <a href="mailto:{{ person.email }}" tabindex="0">{{ person.email }}</a>
+          <button id="copyEmail" class="icon-btn" type="button" aria-label="Copy email address" data-tip="Copy email" hidden>{% include icon.html name="copy" %}</button>
+        </div>
+        <div class="toast" role="status" id="toast"></div>
         <a href="{{ person.chat }}" tabindex="0">WhatsApp · {{ person.whatsapp }}</a>
         {% if page.url == '/' or page.url == '/about/' %}
           <a class="qr" href="{{ person.chat }}" tabindex="0">
@@ -32,7 +36,7 @@
     </div>
     <div class="copyright">
       <span>© {{ site.time | date: '%Y' }} {{ person.name }}</span>
-      <a href="#top" tabindex="0">Back to top <span aria-hidden="true">↑</span></a>
+      <a href="#top" id="topBtn" tabindex="0">Back to top {% include icon.html name="up" %}</a>
     </div>
   </div>
 </footer>
