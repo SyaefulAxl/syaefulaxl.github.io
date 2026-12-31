@@ -111,6 +111,10 @@ def check(root):
                 previews = {a.get("href"): a["data-title"] for a in doc.tags["a"] if "data-title" in a}
                 if len(previews) != expected:
                     problems.append(f"{url}: expected {expected} image previews")
+                activity = [s.get("class") for s in doc.tags["svg"] if s.get("class", "").startswith("activity ")
+                            and s.get("aria-hidden") == "true"]
+                if activity != ["activity " + name for name in PROJECTS]:
+                    problems.append(f"{url}: check the four project animations")
                 for name, dest in PROJECTS.items():
                     label = "Public data" if name == "texiq" else "Demo data"
                     if not previews.get(f"/assets/{name}-shot.webp", "").endswith(label):
@@ -121,12 +125,18 @@ def check(root):
                 order = ["bandung", "landscape", "projects", "services", "workflow", "feedback", "posts-title", "career"]
                 required.update(PROJECTS)
                 required.update(order + ["landscape-slot", "landscape-view", "viewpoint", "motion",
-                                         "explore", "inspect", "pump-description", "flow-board", "ai-automation-flow-svg",
-                                         "flow-motion", "retry-delivery", "delivery-count"])
-                if not any(b.get("id") == "inspect" and b.get("aria-label") and "hidden" in b
-                           and b.get("aria-describedby") == "pump-description"
+                                         "explore", "next-demo", "demo-description", "demo-announcement",
+                                         "flow-board", "ai-automation-flow-svg", "flow-motion", "next-flow",
+                                         "retry-delivery", "delivery-count"])
+                if not any(b.get("id") == "next-demo" and "hidden" in b
+                           and b.get("aria-describedby") == "demo-description"
                            for b in doc.tags["button"]):
-                    problems.append("/: pump control needs a label and must wait for the renderer")
+                    problems.append("/: demo control needs a description and must wait for JavaScript")
+                examples = [(d["data-intent"], d.get("data-result"), "hidden" in d)
+                            for d in doc.tags["div"] if "data-intent" in d]
+                if examples != [("VPN issue", "IT ticket opened", False), ("Quote request", "Sales task created", True),
+                                ("Weekly report", "Report queued", True)]:
+                    problems.append("/: check message order and results against the three 3D scenes")
                 if not any(o.get("id") == "delivery-count" and o.get("for") == "retry-delivery"
                            for o in doc.tags["output"]):
                     problems.append("/: retry demo needs a delivery counter linked to its button")

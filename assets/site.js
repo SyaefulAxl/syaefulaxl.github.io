@@ -202,19 +202,19 @@
   }
 
   const pointerEffects = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-  for (const item of document.querySelectorAll('.hero .btn, .preview')) {
+  for (const item of document.querySelectorAll('.btn, .preview, .project, .yearcard, .flow-board')) {
     item.addEventListener('pointermove', event => {
       if (!pointerEffects.matches || event.pointerType === 'touch') return;
       const rect = item.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width;
       const y = (event.clientY - rect.top) / rect.height;
       const style = item.style;
+      style.setProperty('--x', `${x * 100}%`);
+      style.setProperty('--y', `${y * 100}%`);
       if (item.classList.contains('preview')) {
-        style.setProperty('--x', `${x * 100}%`);
-        style.setProperty('--y', `${y * 100}%`);
         style.setProperty('--rx', `${(0.5 - y) * 4}deg`);
         style.setProperty('--ry', `${(x - 0.5) * 4}deg`);
-      } else {
+      } else if (item.classList.contains('btn')) {
         style.setProperty('--mx', `${(x - 0.5) * 8}px`);
         style.setProperty('--my', `${(y - 0.5) * 6}px`);
       }
@@ -225,16 +225,29 @@
   }
 
   const landscape = document.getElementById('landscape');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const retryDelivery = document.getElementById('retry-delivery');
   if (retryDelivery) {
+    const examples = [...document.querySelectorAll('.services details')];
+    const next = document.getElementById('next-flow');
+    const upcoming = () => examples[(examples.findIndex(item => item.open) + 1) % examples.length];
+    next.hidden = false;
+    next.addEventListener('click', () => { upcoming().open = true; });
+    document.querySelector('.services').addEventListener('toggle', () => {
+      next.setAttribute('aria-label', `Next example: ${upcoming().querySelector('summary').textContent}`);
+    }, true);
     const count = document.getElementById('delivery-count');
     const messageId = 42;
     const tasks = new Set([messageId]);
     let deliveries = 1;
     retryDelivery.parentElement.hidden = false;
+    for (const event of ['animationend', 'animationcancel']) {
+      count.addEventListener(event, () => count.classList.remove('changed'));
+    }
     retryDelivery.addEventListener('click', () => {
       tasks.add(messageId);
       count.textContent = `${++deliveries} deliveries · ${tasks.size} task`;
+      if (!reduced.matches) count.classList.add('changed');
       for (const animation of document.getElementById('flow-board').getAnimations({ subtree: true })) {
         if (animation.playState === 'running') animation.currentTime = 0;
       }
@@ -252,12 +265,31 @@
     const unavailable = document.getElementById('unavailable');
     const slow = document.getElementById('slow');
     const stage = landscape.querySelector('.stage');
+    const nextDemo = document.getElementById('next-demo');
+    const messages = landscape.querySelectorAll('[data-intent]');
+    const description = document.getElementById('demo-description');
     const workflow = document.getElementById('workflow');
     const flowMotion = document.getElementById('flow-motion');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let session, render, playScene;
     let visible = false, flowVisible = false, suspended = false;
-    let retry = 0;
+    let retry = 0, example = 0;
+
+    function advance(announce = false) {
+      messages[example].hidden = true;
+      example = (example + 1) % messages.length;
+      const message = messages[example];
+      message.hidden = false;
+      landscape.querySelector('.reading span').textContent = message.dataset.intent;
+      landscape.querySelector('.created span').textContent = message.dataset.result;
+      description.textContent = `${message.textContent} ${message.dataset.result}.`;
+      document.getElementById('demo-announcement').textContent = announce ? description.textContent : '';
+      return example;
+    }
+    nextDemo.hidden = false;
+    nextDemo.addEventListener('click', () => {
+      advance(true);
+      updateMotion();
+    });
 
     function wantsScene() {
       return unavailable.hidden && (playScene ?? !(reduced.matches || navigator.connection?.saveData));
@@ -301,7 +333,7 @@
         checklist.children[0].classList.add('ready');
         render = scene.start(stage, signal, fallback, pauseSlowScene, step => {
           checklist.children[step].classList.add('ready');
-        });
+        }, advance);
         if (signal.aborted) return;
         clearTimeout(timeout);
         checklist.hidden = true;
@@ -323,7 +355,7 @@
       motion.querySelector('span').textContent = action;
       motion.setAttribute('aria-label', `${action} animation`);
       motion.toggleAttribute('data-paused', !scene);
-      if (render) render(onScreen, scene, view.open);
+      if (render) render(onScreen, scene, view.open, example);
       else if (onScreen && scene) {
         if (!session) load();
       } else if (session) dispose();

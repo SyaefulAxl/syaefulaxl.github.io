@@ -28,7 +28,7 @@
 .stage { position: relative; }
 .stage img, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stage img { object-fit: cover; }
-.signal, #inspect {
+.signal, #next-demo {
   z-index: 1;
   display: flex;
   align-items: center;
@@ -44,10 +44,11 @@
   color: #fffcf5;
   backdrop-filter: blur(12px);
 }
+.signal { pointer-events: auto; }
 .signal small { display: block; margin-bottom: .125rem; color: #c9ced2; font-size: .8em; }
 .signal .icon { color: #ffcb79; width: 1.5em; height: 1.5em; }
 .request { position: absolute; max-width: 52%; left: 40%; top: 24%; translate: -50% -50%; }
-.request span { padding: .08em .16em; margin-inline: -.07em; }
+.request span { padding: .08em .09em; }
 .result {
   position: absolute;
   z-index: 1;
@@ -60,7 +61,7 @@
   gap: .5rem;
   pointer-events: none;
 }
-#inspect {
+#next-demo {
   z-index: auto;
   backdrop-filter: none;
   pointer-events: auto;
@@ -72,38 +73,36 @@
   gap: .5rem;
   border-color: #aaa398;
 }
-#inspect .icon { width: 1.1rem; height: 1.1rem; }
-/* The model and its label are one button. Leave the text and page controls free. */
-#inspect::before {
+#next-demo .icon { width: 1.1rem; height: 1.1rem; }
+/* The artwork and label share one native button, clear of the message and controls. */
+.stage[data-step] ~ .result #next-demo::before {
   content: "";
   position: absolute;
   inset: auto 0 var(--model-bottom);
   height: var(--model-height);
 }
-#inspect:is(:focus-visible, :active), .stage[data-parts] ~ .result #inspect {
-  color: #17130c;
-  background: #ffcb79;
+#next-demo:is(:focus-visible, :active) {
+  color: #ffdc9f;
+  background: #352718;
   border-color: #ffcb79;
 }
 @media (hover: hover) {
-  #inspect:hover { border-color: #ffcb79; background: #352718; color: #ffdc9f; }
+  #next-demo:hover { border-color: #ffcb79; background: #352718; color: #ffdc9f; }
 }
 .task { margin-left: auto; }
 .task .icon { color: #90e7bd; stroke-dasharray: 1; }
 .task-copy { display: grid; }
 .task-copy > span { grid-area: 1 / 1; visibility: hidden; }
-.stage[data-step="request"]:not([data-parts]) ~ .result .received,
-.stage[data-step="process"]:not([data-parts]) ~ .result .reading,
-.stage:is(:not([data-step]), [data-step="task"]):not([data-parts]) ~ .result .created,
-.stage[data-parts] ~ .result .parts { visibility: visible; }
+.stage[data-step="request"] ~ .result .received,
+.stage[data-step="process"] ~ .result .reading,
+.stage:is(:not([data-step]), [data-step="task"]) ~ .result .created { visibility: visible; }
 .stage[data-step="request"] ~ .request { border-color: #ffca76; }
-.stage:is([data-step="process"], [data-parts]) ~ .request span { background: #ffcb79; color: #15110d; border-radius: .2em; }
-.stage[data-step="task"]:not([data-parts]) ~ .result .task { border-color: #90e7bd; }
+.stage[data-step="process"] ~ .request span { background: #ffcb79; color: #15110d; border-radius: .2em; }
+.stage[data-step="task"] ~ .result .task { border-color: #90e7bd; }
 .stage[data-step]:not([data-step="task"]) ~ .result .task .icon { color: #ffcb79; }
-.stage[data-parts] ~ .result .task .icon { display: none; }
 @container scene (width < 56rem) {
   .request { left: 45%; }
-  #inspect { font-size: .8rem; padding: .5rem; }
+  #next-demo { font-size: .8rem; padding: .5rem; }
 }
 @container scene (width < 42rem) or (height < 26rem) {
   .signal { padding: .45rem .65rem; gap: .5rem; font-size: .8rem; max-width: 86%; border-radius: .65rem; }
@@ -113,12 +112,15 @@
   .request { left: 6%; top: 10%; translate: 0; }
   .result { width: 88%; bottom: 10%; translate: -50% 0; }
 }
-@container scene (width < 19.5rem) or (height < 11rem) {
-  #inspect { min-width: 44px; justify-content: center; font-size: .75rem; padding: .375rem; }
-  #inspect .icon { display: none; }
+@container scene (width < 19.5rem) {
+  #next-demo { min-width: 44px; justify-content: center; font-size: .75rem; padding: .375rem; }
+  #next-demo .icon { display: none; }
 }
-@container scene (width < 16rem) or (height < 11rem) {
-  .signal { display: none; }
+@container scene (width < 16rem) {
+  .result { flex-direction: column-reverse; gap: .25rem; }
+  .task { margin-inline: auto; max-width: 100%; }
+  .signal .icon { display: none; }
+  .signal { padding: .3rem .5rem; text-align: center; }
 }
 .hero::after {
   content: "";
@@ -138,7 +140,9 @@
 .availability img { border-radius: 50%; }
 .dot { width: .375rem; height: .375rem; background: var(--accent); border-radius: 50%; }
 .hero h1 { font-size: clamp(4.25rem, 8vw, 7.5rem); line-height: 1.06; margin: 1.25rem 0; letter-spacing: -.058em; }
-.hero h1 span { color: var(--accent); }
+.name { white-space: nowrap; }
+.name span { display: inline-block; }
+.name span:last-child { color: var(--accent); }
 .hero .lead { max-width: 27rem; font-size: clamp(1.1rem, 1.5vw, 1.32rem); line-height: 1.55; }
 .hero .actions { margin-top: 2rem; }
 .hero .btn { gap: .875rem; }
@@ -200,13 +204,26 @@
 #services { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: clamp(2rem, 8vw, 8rem); }
 .workflow { margin-top: 1.75rem; text-align: center; }
 .flow-board {
+  position: relative;
   padding: 1rem .75rem 1.25rem;
   border-radius: var(--radius);
   color: #f1ede5;
   background: radial-gradient(#343b42 .8px, transparent 1px) center/16px 16px, #12181d;
   border: 1px solid #373e45;
 }
-.flow-board svg { width: 100%; }
+.flow-board > svg { width: 100%; }
+#next-flow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  border-radius: inherit;
+  padding: .5rem;
+  color: #ffcb79;
+}
+#next-flow .icon { width: 1.5rem; height: 1.5rem; }
 .flow-board text { text-anchor: middle; font-size: 21px; font-weight: 600; stroke: none; fill: #ffcb79; }
 .flow-labels { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16%; font-size: .875rem; }
 .workflow figcaption {
@@ -227,6 +244,7 @@
 .services { align-self: start; }
 .services details { border-bottom: 1px solid var(--line); }
 .services summary {
+  position: relative;
   list-style: none;
   font-size: clamp(1.35rem, 2vw, 1.75rem);
   font-weight: 540;
@@ -244,6 +262,9 @@
 .services .text-link { margin-block: .5rem 1rem; }
 .retry-demo { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; margin-top: 1rem; }
 #retry-delivery {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
   color: var(--text);
   background: var(--raised);
   border: 1px solid var(--control);
@@ -272,7 +293,7 @@
 .feedback figcaption { margin-top: 1.25rem; font-size: .95rem; color: var(--muted); }
 .section-heading + .post-list { margin-top: 2rem; }
 
-#landscape-view { width: min(72rem, 100% - 1.5rem); padding: .5rem 1rem; }
+#landscape-view { width: min(72rem, 100% - 24px); padding: .5rem min(1rem, 3vw); }
 #landscape-title { font-size: 1.25rem; letter-spacing: -.03em; }
 #landscape-view .simulation {
   background: #0b0f13 center / cover;
@@ -301,7 +322,7 @@
 @media (max-height: 480px) {
   #landscape-view { max-height: calc(100dvh - 1rem); padding-block: .25rem; }
   #landscape-title { font-size: 1rem; }
-  #landscape-view .simulation { height: max(6rem, 100dvh - 11rem); }
+  #landscape-view .simulation { height: max(12rem, 100dvh - 11rem); }
 }
 
 @media (min-width: 961px) and (max-height: 780px) {
@@ -345,16 +366,56 @@
   @keyframes turn { 0%, 18% { transform: rotate(0); } 62%, 100% { transform: rotate(360deg); } }
   @keyframes confirm { 0%, 54%, 100% { transform: scale(.6); opacity: 0; } 65%, 92% { transform: scale(1); opacity: 1; } }
   @keyframes complete { 0%, 63% { stroke-dashoffset: 1; } 75%, 100% { stroke-dashoffset: 0; } }
-  .services summary, details[open] #retry-delivery, .scene-tools button {
+  .services summary, details[open] #retry-delivery, .scene-tools button, #next-demo {
     transition: color .18s, background-color .18s, border-color .18s;
   }
-  .services summary::after, .hero .btn .icon, #inspect .icon { transition: transform .22s var(--ease); }
-  .services summary:hover::after { transform: scale(1.25); }
+  .services summary::after { transition: transform .3s var(--ease); }
+  .services summary:is(:hover, :focus-visible)::after { transform: rotate(180deg) scale(1.35); }
+  .services summary::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .44s var(--ease);
+  }
+  .services summary:is(:hover, :focus-visible)::before { transform: scaleX(1); }
   .services details[open] > :not(summary) { animation: enter .22s var(--ease); }
-  .hero .primary:is(:hover, :focus-visible) .icon { transform: translateY(3px); }
-  .hero .btn:not(.primary):is(:hover, :focus-visible) .icon { transform: translate(2px, -2px); }
-  #inspect:is(:hover, :focus-visible) .icon { transform: translateY(-2px); }
-  #inspect:active .icon, .services summary:active::after { transform: scale(.84); }
+  #next-demo:is(:hover, :focus-visible, :active) .icon { animation: shuffle .62s var(--ease); }
+  @keyframes shuffle { 45% { transform: rotateX(180deg); } to { transform: rotateX(360deg); } }
+  #next-demo:active .icon, .services summary:active::after { scale: .84; }
+  #next-flow:is(:hover, :focus-visible, :active) .icon { animation: forward .62s var(--ease); }
+  #retry-delivery:is(:hover, :focus-visible, :active) .icon { animation: retry-spin .7s var(--ease); }
+  @keyframes retry-spin { to { transform: rotate(360deg); } }
+  #delivery-count.changed { animation: saved .68s var(--ease); }
+  @keyframes saved { 30% { color: var(--accent); transform: translateY(-4px); } }
+  @media (hover: hover) {
+    .availability:hover img { animation: portrait .72s var(--ease); }
+    .availability:hover .dot { animation: available .8s ease-out; }
+    @keyframes available { 35% { scale: 1.6; } 90% { box-shadow: 0 0 0 8px transparent; } from { box-shadow: 0 0 0 0 var(--accent); } }
+    .hero h1:hover .name span { animation: hello .63s var(--ease) var(--delay, 0ms); }
+    .name span:nth-child(2) { --delay: 45ms; }
+    .name span:nth-child(3) { --delay: 90ms; }
+    .name span:nth-child(4) { --delay: 135ms; }
+    .name span:nth-child(5) { --delay: 180ms; }
+    .name span:last-child { --delay: 225ms; }
+    @keyframes hello { 35% { translate: 0 -.14em; rotate: -5deg; color: var(--accent); } 74% { translate: 0 .035em; } }
+    .hero .lead span { background: linear-gradient(var(--accent) 0 0) no-repeat 0 100% / 0 2px; transition: background-size .42s var(--ease), color .24s; }
+    .hero .lead span:hover { color: var(--text); background-size: 100% 2px; }
+    .request:hover .icon { animation: notify .65s var(--ease); }
+    .task:hover .icon { animation: retry-spin .58s var(--ease); }
+    @keyframes notify { 20%, 60% { rotate: -18deg; } 40%, 80% { rotate: 14deg; } }
+    #bandung-title:hover svg { animation: drop-pin .6s var(--ease); }
+    @keyframes drop-pin { 32% { translate: 0 -9px; } 62% { scale: 1.18 .84; } }
+    #next-flow:hover { background: radial-gradient(9rem circle at var(--x) var(--y), #ffc26720, transparent); }
+    .flow-board:has(#next-flow:hover) { border-color: #ffcb79; }
+    .marquee:hover i { animation: slash .6s var(--ease); }
+    .feedback blockquote::before, .feedback blockquote::after { display: inline-block; }
+    .feedback:hover blockquote::before, .feedback:hover blockquote::after { animation: quote-in .6s var(--ease); }
+    @keyframes quote-in { 45% { transform: scale(1.45) rotate(-12deg); } }
+  }
   @supports (animation-timeline: view()) {
     .scenery { animation: parallax linear both; animation-timeline: scroll(root); animation-range: 0 800px; }
     .marquee div { animation: move linear both; animation-timeline: view(); }
@@ -380,7 +441,7 @@
   .project-title h3 { font-size: 1.45rem; }
 }
 @container page (width <= 42.5em) {
-  .hero { --demo: clamp(9rem, 50vw, 15rem); }
+  .hero { --demo: clamp(10rem, 55vw, 16rem); }
   .hero .wrap { grid-template-rows: auto var(--demo) auto; min-height: 0; padding-bottom: 1rem; }
   .intro { padding-block: 2.25rem 0; max-width: 32rem; }
   .hero h1 { font-size: clamp(min(3.75rem, 32vw), 17vw, 5.5rem); margin-block: 1rem; }
@@ -405,7 +466,7 @@
   .scenery .signal { font-size: .75rem; padding: .375rem .625rem; }
   .scenery .request { top: calc(44px + 1.5rem); left: 7%; translate: none; }
   .scenery .result { bottom: calc(38px + 1.5rem); width: 86%; translate: -50% 0; }
-  .scenery #inspect { font-size: .75rem; padding: .375rem .5rem; }
+  .scenery #next-demo { font-size: .75rem; padding: .375rem .5rem; }
   .hero::after { background: linear-gradient(0deg, #0b0f13, #0b0f1399 44px, transparent 64px); }
   .horizon > * { font-size: .8rem; gap: .375rem; }
   .section-heading h2 { font-size: clamp(1.7rem, 6vw, 2rem); }
@@ -443,4 +504,9 @@
   .intro { padding-top: 1rem; }
   .hero h1 { margin-block: .5rem; font-size: min(3.5rem, 32vw); }
   .hero .actions { margin-top: 1rem; }
+}
+@container page (width < 18em) {
+  .hero { --demo: 16rem; }
+  #landscape-view .simulation { min-height: 17rem; }
+  .scenery .signal { padding: .3rem .5rem; }
 }

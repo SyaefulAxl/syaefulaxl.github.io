@@ -41,8 +41,8 @@
         </g>
         <g class="record">
           <rect x="312" y="24" width="126" height="112" rx="10" fill="#20282f"/>
-          <path d="M336 91h74m-60-18h-15v-8h15m11-10V43h12v13m-16-13h20m6 20h25v18h-25m7-13v8m6-8v8m6-8v8" stroke="#a4afb7"/>
-          <circle cx="366" cy="71" r="18"/><circle cx="366" cy="71" r="8" stroke="#ffcb79"/>
+          <path d="M330 49h89M330 70h89m-59-34v48" stroke="#84919a"/>
+          <path d="M338 39h13m-13 21h13m18-21h37m-37 21h21m-52 21h13m18 0h26" stroke="#ffcb79" stroke-width="4"/>
           <text x="375" y="119">7.5 kW</text>
         </g>
       </g>
@@ -62,9 +62,10 @@
     <div class="flow-labels flow-automate"><span>WhatsApp</span><span>Sales task</span></div>
     <div class="flow-labels flow-build"><span>German PDF</span><span>Catalog entry</span></div>
     <div class="flow-labels flow-operate"><span>Message 42</span><span>One task</span></div>
+    <button type="button" id="next-flow" aria-label="Next example: Design for the search" aria-controls="services" hidden>{% include icon.html name="next" %}</button>
   </div>
   <figcaption>
-    <span class="flow-automate">Demo: AI asks sales to quote two pumps.</span>
+    <span class="flow-automate">Demo: AI routes a quote request to sales.</span>
     <span class="flow-build">Sample: <span lang="de">7,5 kW</span> becomes 7.5 kW.</span>
     <span class="flow-operate">Demo: each retry carries the same ID.</span>
     <button type="button" id="flow-motion" aria-controls="flow-board" aria-label="Pause workflow animation" hidden>

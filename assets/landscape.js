@@ -64,126 +64,131 @@ function processor(poster, grain) {
   }));
 }
 
-// Turn cross-sections around the shaft. One indexed mesh keeps all moving parts
-// in a single draw, including the impeller revealed when the casing slides off.
-function pump(uniforms) {
-  const vertices = [], parts = [], indices = [];
-  const steel = 0, brass = 1, silver = 2, rotor = 3;
-  function turn(profile, travel, finish, count = 48, place = (x, y, z) => [x, y, z]) {
-    let base = vertices.length / 3;
-    for (const [x, r] of profile) {
-      for (let i = 0; i < count; i++) {
-        const angle = i * 2 * Math.PI / count;
-        vertices.push(...place(x, r * Math.cos(angle), r * Math.sin(angle)));
-        parts.push(travel, finish);
-      }
-    }
-    for (let j = 1; j < profile.length; j++, base += count) {
-      for (let i = 0; i < count; i++) {
-        const a = base + i, b = base + (i + 1) % count;
-        indices.push(a, b, b + count, a, b + count, a + count);
-      }
-    }
-  }
-  function band(a, b, inner, r, travel, finish, count, place) {
-    turn([[a, inner], [a, r], [b, r], [b, inner], [a, inner]], travel, finish, count, place);
-  }
-  function block(a, b, y, h, w, travel, finish, angle = 0) {
-    const c = Math.cos(angle), s = Math.sin(angle);
-    band(a, b, 0, 1, travel, finish, 4, (x, u, v) => {
-      const dy = y + (u - v) * h / 2, dz = (u + v) * w / 2;
-      return [x, c * dy - s * dz, s * dy + c * dz];
-    });
-  }
-
-  // Flanged intake, cover bolts and discharge port.
-  turn([[-1.85,.2],[-1.85,.34],[-1.82,.37],[-1.73,.37],[-1.73,.26],[-1.46,.26],
-    [-1.35,.51],[-1.35,.65],[-1.31,.69],[-1.21,.69],[-1.21,.53],[-1.4,.2],[-1.85,.2]], -1.4, brass);
-  band(-1.87, -1.85, .2, .26, -1.4, silver);
-  band(-1.215, -1.19, .5, .68, -1.4, steel);
-  for (let i = 0; i < 12; i++) {
-    const a = i * Math.PI / 6;
-    band(-1.4, -1.34, 0, .043, -1.4, silver, 6, (x,y,z) => [x, y+.59*Math.cos(a), z+.59*Math.sin(a)]);
-  }
-  turn([[-1.19,.49],[-1.19,.69],[-1.12,.74],[-.77,.74],[-.63,.63],
-    [-.56,.32],[-.56,.11],[-.83,.11],[-.83,.49],[-1.19,.49]], 0, brass);
-  const outlet = (x,y,z) => [-.94-y, x, z-.15];
-  band(.54, .98, .14, .2, 0, brass, 32, outlet);
-  band(.93, 1.03, .14, .32, 0, brass, 36, outlet);
-  band(1.03, 1.05, .14, .22, 0, silver, 36, outlet);
-  block(-1.18, -.68, -.73, .14, .94, 0, steel);
-
-  // Impeller, coupling and shaft.
-  band(-1, -.94, .1, .47, -.68, steel);
-  band(-1.27, -.94, 0, .14, -.68, rotor);
-  for (let i = 0; i < 8; i++) block(-1.17, -.98, .29, .33, .055, -.68, rotor, i * Math.PI / 4);
-  band(-.94, .4, 0, .105, .38, silver);
-  band(-.48, -.04, .1, .265, .38, steel);
-  for (const x of [-.47, -.32, -.16]) band(x, x+.07, .26, .29, .38, silver);
-
-  // Ribbed motor, terminal box and mounting feet.
-  turn([[-.04,0],[-.04,.35],[.1,.51],[1.44,.51],[1.74,.44],[1.82,.34],[1.82,0]], 1.23, steel);
-  for (let i = 0; i < 24; i++) block(.23, 1.38, .545, .11, .042, 1.23, steel, i * Math.PI / 12);
-  for (const x of [.12, 1.4]) band(x, x+.09, .5, .56, 1.23, brass);
-  band(1.53, 1.7, .44, .51, 1.23, silver);
-  block(.42, 1.03, .56, .34, .64, 1.23, steel);
-  block(.39, 1.06, .74, .06, .7, 1.23, silver);
-  for (const x of [.23, 1.08]) {
-    block(x, x+.29, -.59, .3, .64, 1.23, steel);
-    block(x-.04, x+.33, -.745, .11, 1.04, 1.23, silver);
-  }
+// Sample each drawing once. Equal particle counts let the GPU carry the same
+// points from the incoming chat through the classifier to the selected result.
+function automation(uniforms, compact) {
+  const count = compact ? 3900 : 6800;
+  const mask = document.createElement('canvas');
+  mask.width = 200;
+  mask.height = 120;
+  const ctx = mask.getContext('2d', { willReadFrequently: true });
+  ctx.lineJoin = ctx.lineCap = 'round';
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-  geometry.setAttribute('part', new THREE.Float32BufferAttribute(parts, 2));
-  geometry.setIndex(indices);
-  const model = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
-    uniforms, transparent: true,
+  const seeds = new Float32Array(count * 3);
+  for (let i = 0; i < seeds.length; i++) seeds[i] = Math.sin(i * 47.231 + Math.sin(i * 9.413) * 71);
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(seeds, 3));
+  const edge = '#555', ink = '#aaa', done = '#fff';
+  function line(path, width = 5, tone = edge, solid = false) {
+    const shape = new Path2D(path);
+    if (solid) {
+      ctx.fillStyle = '#000';
+      ctx.fill(shape);
+    }
+    ctx.strokeStyle = tone;
+    ctx.lineWidth = width;
+    ctx.stroke(shape);
+  }
+  function store(name) {
+    const { data } = ctx.getImageData(0, 0, 200, 120);
+    const points = [];
+    for (let y = 1; y < 120; y += 2) {
+      for (let x = 1; x < 200; x += 2) {
+        const i = 4 * (200 * y + x);
+        const tone = Math.round(data[i] / 85);
+        // Thin the dark backing on small screens so all bright strokes fit.
+        if (data[i + 3] >= 128 && (tone || !compact || (x + y) % 4)) points.push([x, y, tone]);
+      }
+    }
+    const target = new Float32Array(count * 4);
+    for (let i = 0; i < count; i++) {
+      const [x, y, tone] = points[i % points.length];
+      const z = i < points.length ? .08 + .04 * tone : -.13 + .08 * seeds[i * 3];
+      target.set([(x - 100) / 60, (60 - y) / 60, z, tone], i * 4);
+    }
+    geometry.setAttribute(name, new THREE.Float32BufferAttribute(target, 4));
+    ctx.clearRect(0, 0, 200, 120);
+  }
+  line('M48 12H152Q178 12 178 38V67Q178 92 152 92H88L53 111V92H48Q22 92 22 67V38Q22 12 48 12Z', 6, edge, true);
+  line('M64 52h1m35 0h1m35 0h1', 19, ink);
+  store('message');
+
+  for (let i = 0; i < 5; i++) {
+    const y = 28 + 16 * i, x = 60 + 20 * i;
+    const bend = (i - 2) * 8;
+    line(`M39 ${y}h-9l-10 ${bend}h-9M161 ${y}h9l10 ${bend}h9M${x} 13V4M${x} 107v9`, 4);
+    line(`M10 ${y + bend}h1M189 ${y + bend}h1`, 7, ink);
+  }
+  line('M54 13H146Q161 13 161 28V92Q161 107 146 107H54Q39 107 39 92V28Q39 13 54 13Z', 5, edge, true);
+  line('M60 83L80 37H86L105 83M68 68H97M121 37H140M131 37V83M121 83H140', 10, ink);
+  store('classifier');
+
+  line('M21 15H179Q187 15 187 23V46A14 14 0 0 0 187 74V97Q187 105 179 105H21Q13 105 13 97V74A14 14 0 0 0 13 46V23Q13 15 21 15Z', 5, edge, true);
+  line('M108 24v8m0 12v9m0 13v9m0 12v9', 3);
+  line('M41 42H57M49 42V78M41 78H57M69 42H94M81 42V78', 8, ink);
+  line('M124 60l12 13 24-29', 9, done);
+  store('ticket');
+
+  line('M50 15H150Q162 15 162 27V98Q162 110 150 110H50Q38 110 38 98V27Q38 15 50 15Z', 5, edge, true);
+  line('M79 7H121V24H79Z', 5, ink, true);
+  line('M89 47h51M89 69h39M89 91h46', 6, ink);
+  line('M56 46l6 6 12-13M56 68l6 6 12-13M56 90l6 6 12-13', 5, done);
+  store('checklist');
+
+  line('M30 11H144L170 37V108H30Z', 5, edge, true);
+  line('M144 11V37H170M50 30H94M50 43H79', 5, ink);
+  line('M57 89V74M85 89V59M113 89V68M141 89V50', 15, done);
+  store('report');
+
+  const model = new THREE.Points(geometry, new THREE.ShaderMaterial({
+    uniforms, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
     vertexShader: `
-      attribute vec2 part;
-      uniform float aspect, heading, pitch, lift, spread, spin, unit, hover;
-      varying vec3 point;
-      varying float finish, light;
+      attribute vec4 message, classifier, ticket, checklist, report;
+      uniform float time, cycle, demo, aspect, heading, pitch, unit, pixels, hover, mouseX, mouseY, burst;
+      varying vec3 color;
       mat2 turn(float angle) {
         float c = cos(angle), s = sin(angle);
         return mat2(c,s,-s,c);
       }
       void main() {
-        point = position;
-        finish = part.y;
-        light = .88 + .12*position.y;
-        if (position.x < -1.4 && length(position.yz) < .215) light *= .25;
-        if (position.x > .22 && position.x < 1.4 && length(position.yz) < .53) light *= .4;
-        if (finish > 2.5) point.yz = turn(spin * 3.) * point.yz;
-        point.x += part.x * spread;
-        float angle = mix(-.68 + .31*sin(spin) - hover*.18, -.43 + .12*sin(spin), spread);
-        point.xz = turn(angle - .22*heading) * point.xz;
-        point.yz = turn(.27 + pitch*.09 + .06*cos(spin)) * point.yz;
-        float size = unit * (.72 + .28*lift) * (1. + hover*.045);
-        vec2 pos = vec2(point.x/aspect, point.y-.08) * size;
-        pos.y += .015*sin(spin*1.7) - .2*(1.-lift);
-        gl_Position = vec4(pos, -point.z*.12, 1.-point.z*.042);
+        vec4 chat = message;
+        if (chat.w > 1.5) chat.y += .13 * max(0., sin(time*7. - floor(chat.x*1.66+.5)*1.6));
+        vec4 result = demo < .5 ? ticket : demo < 1.5 ? checklist : report;
+        if (result.w > 2.5) {
+          float delay = demo > .5 && demo < 1.5 ? -result.y : result.x;
+          float show = smoothstep(4.65, 5.22, cycle-delay*.31);
+          result.y = mix(demo > 1.5 ? -.57 : result.y-.19, result.y, show);
+          result.w *= show;
+        }
+        float t = cycle - .13*position.x - .1*message.x;
+        float read = smoothstep(1.66,2.52,t);
+        float route = smoothstep(4.02,4.91,t);
+        float reset = smoothstep(6.34,6.96,t);
+        vec4 point = mix(mix(mix(chat, classifier, read),result,route),chat,reset);
+        float fly = sin((read+route+reset)*3.14159);
+        vec3 p = point.xyz + position * (abs(fly)*.45 + burst*.74);
+        p.xz = turn(.29*sin(time*1.6) - heading*.36 + fly*.7) * p.xz;
+        p.yz = turn(.11*cos(time*1.22) + pitch*.24) * p.yz;
+        p.y += .045*sin(time*2.);
+        vec2 d = p.xy - vec2(mouseX,mouseY);
+        float wave = hover * exp(-dot(d,d)*4.);
+        float ripple = sin(length(d)*14.-time*6.);
+        p.xy += d * wave * (.38 + .17*ripple);
+        p.z += wave * (.26 + .14*ripple);
+        float depth = 1.-p.z*.15;
+        gl_Position = vec4(p.x/aspect*unit, p.y*unit, 0., depth);
+        float sweep = exp(-abs(p.x + p.y*.36 - (mod(time,2.4)-1.2)*1.65)*5.);
+        float power = point.z > 0. ? 1. : .24;
+        vec3 base = point.w < .5 ? vec3(.18,.117,.062) : point.w < 1.5 ? vec3(1.,.52,.13) :
+                    point.w < 2.5 ? vec3(1.,.91,.68) : vec3(.25,1.,.71);
+        color = base * power * (.83+.16*position.y+.56*sweep+.17*hover);
+        color += vec3(1.,.64,.18) * wave * (.55+.43*ripple);
+        gl_PointSize = clamp(pixels*unit*(point.w < .5 ? .015 : .023)/depth, 1.45, 8.);
       }`,
     fragmentShader: `
-      uniform float lift, hover, spin;
-      varying vec3 point;
-      varying float finish, light;
+      varying vec3 color;
       void main() {
-        float scan = (lift-.5)*3.4 - point.y;
-        if (scan < 0.) discard;
-        vec3 n = normalize(cross(dFdx(point), dFdy(point)));
-        vec3 r = reflect(vec3(0.,0.,-1.), n);
-        vec3 base = finish < .5 ? vec3(.18,.24,.31) :
-                    finish > 1.5 && finish < 2.5 ? vec3(.54,.6,.68) : vec3(.93,.49,.16);
-        float diffuse = max(0.,dot(n,vec3(-.42,.75,.5)));
-        float rim = pow(1.-clamp(n.z,0.,1.), 2.);
-        float strip = exp(-abs(r.y-.54+r.x*.24)*9.) + .68*exp(-abs(r.x+.72)*15.);
-        float gleam = exp(-abs(point.x-2.7*sin(spin*1.4)-.5*point.y)*4.);
-        vec3 color = base*(.29 + .77*diffuse + .52*strip + .2*gleam);
-        color += vec3(1.,.9,.74)*(.65*strip + .5*rim + .38*hover*gleam);
-        color += vec3(.32,.52,.7)*max(0.,-r.y)*.16;
-        color *= light;
-        color += vec3(1.,.72,.32) * (1.-smoothstep(.0,.22,scan));
-        gl_FragColor = vec4(color, 1.);
+        float r = length(gl_PointCoord-.5);
+        gl_FragColor = vec4(color, 1.-smoothstep(.17,.5,r));
       }`
   }));
   model.frustumCulled = false;
@@ -203,7 +208,7 @@ function atmosphere(clouds, uniforms) {
       }`,
     fragmentShader: `
       uniform highp sampler3D clouds;
-      uniform float time, aspect, heading, pitch, lift, unit, spread;
+      uniform float time, aspect, heading, pitch, cycle, unit;
       varying vec2 screen;
       void main() {
         vec2 p = screen * vec2(aspect, 1.) * .5 / max(1., aspect/1.8);
@@ -221,11 +226,11 @@ function atmosphere(clouds, uniforms) {
           }
         }
         float air = (phase*.12 + mie*.002) * mist * smoothstep(.91,.98,mu);
-        float sweep = (mod(time,6.) - 2.6) * .31;
+        float sweep = (cycle - 3.1) * .31;
         float flare = exp(-abs(p.x - .35*p.y - sweep)*23.) * exp(-dot(p,p)*19.);
         vec2 local = screen * vec2(aspect, 1.) / max(.01,unit);
-        vec2 shade = local * vec2(.44-.13*spread,.74);
-        float shadow = lift * .93 * (1.-smoothstep(.26,1.7,dot(shade,shade)));
+        vec2 shade = local * vec2(.44,.64);
+        float shadow = .96 * (1.-smoothstep(.35,1.6,dot(shade,shade)));
         float glow = (air + .28*flare) * smoothstep(0.,.6,time);
         gl_FragColor = vec4(mix(vec3(1.,.77,.47),vec3(.02,.04,.06),min(1.,shadow*3.)),max(glow,shadow));
       }`
@@ -247,7 +252,7 @@ function signals(uniforms) {
   const material = new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `
-      uniform float time, heading, pitch, pixels;
+      uniform float time, cycle, heading, pitch, pixels;
       varying float intensity;
       void main() {
         float index = position.x, seed = position.y, tail = position.z;
@@ -257,9 +262,8 @@ function signals(uniforms) {
           float side = mod(index, 2.) * 2. - 1.;
           float lane = (mod(floor(index*.5),9.) - 4.) * .037;
           float t = time - tail*.13;
-          float cycle = mod(t,6.);
           float u = fract(index*.137 + t*(.34 + seed*.065));
-          float burst = side < 0. ? 1.2 : 4.;
+          float burst = side < 0. ? 1.7 : 5.1;
           float power = exp(-pow(abs(cycle-burst)*1.42,2.));
           float x = mix(1.14, 4.5, side < 0. ? 1.-u : u);
           float z = clamp(x-1.53+.35*side*lane,0.,.75) + clamp(x-3.44,0.,.96);
@@ -290,7 +294,7 @@ function signals(uniforms) {
   return particles;
 }
 
-export function start(stage, signal, fallback, pauseSlowScene, ready) {
+export function start(stage, signal, fallback, pauseSlowScene, ready, advance) {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('webgl2', { powerPreference: 'low-power', antialias: true, alpha: true });
   if (!context) return fallback();
@@ -304,19 +308,19 @@ export function start(stage, signal, fallback, pauseSlowScene, ready) {
   const task = document.querySelector('.signal.task');
   const ring = task.querySelector('circle');
   const check = task.querySelector('path');
-  const inspect = document.getElementById('inspect');
+  const next = document.getElementById('next-demo');
   const request = document.querySelector('.signal.request');
   const time = { value: 0 }, aspect = { value: 1 }, heading = { value: 0 };
   const pitch = { value: 0 }, pixels = { value: 0 };
-  const spin = { value: 0 }, lift = { value: 0 }, spread = { value: 0 };
-  const hover = { value: 0 }, unit = { value: 0 };
-  const uniforms = { time, aspect, heading, pitch, pixels, spin, lift, spread, hover, unit };
+  const cycle = { value: 0 }, demo = { value: 0 }, unit = { value: 0 };
+  const mouseX = { value: 0 }, mouseY = { value: 0 }, hover = { value: 0 }, burst = { value: 0 };
+  const uniforms = { time, aspect, heading, pitch, pixels, cycle, demo, unit, mouseX, mouseY, hover, burst };
   const { clouds, grain } = textures();
-  const resize = new ResizeObserver(() => size());
+  const resize = new ResizeObserver(entries => size(entries.some(entry => entry.target !== stage)));
   let frame = 0, previous = 0, frames = 0, sample = 0;
   let visible = false, playing = false, slowSamples = 0;
   let expanded = false, chip;
-  let inspecting = false, overModel = false, separation = 0, fitX = 0, fitY = 0;
+  let overModel = false;
   let targetX = 0, targetY = 0, panX = 0, panY = 0;
   signal.addEventListener('abort', () => {
     cancelAnimationFrame(frame);
@@ -334,9 +338,6 @@ export function start(stage, signal, fallback, pauseSlowScene, ready) {
     stage.style.transform = '';
     delete stage.dataset.step;
     request.style.transform = task.style.transform = '';
-    if (document.activeElement === inspect) document.getElementById('motion').focus({ preventScroll: true });
-    inspect.hidden = true;
-    setParts(false);
     ring.style.strokeDashoffset = check.style.strokeDashoffset = '';
   }, { once: true });
   canvas.addEventListener('webglcontextlost', fallback, { signal });
@@ -345,15 +346,7 @@ export function start(stage, signal, fallback, pauseSlowScene, ready) {
   key.position.set(-3, 7, 2);
   scene.add(atmosphere(clouds, uniforms), key, new THREE.HemisphereLight(0xfffaff, 0x7a808a, 3.35));
   ready(1);
-  const model = pump(uniforms);
-  scene.add(signals(uniforms), model);
-
-  function setParts(show) {
-    inspecting = show;
-    stage.toggleAttribute('data-parts', show);
-    inspect.querySelector('span').textContent = show ? 'Assemble' : 'View parts';
-    inspect.setAttribute('aria-label', show ? 'Assemble the demo pump' : 'View parts of the demo pump');
-  }
+  scene.add(signals(uniforms), automation(uniforms, stage.clientWidth < 680));
   function ramp(t) {
     t = Math.min(1, Math.max(0, t));
     return t * t * (3 - 2 * t);
@@ -365,18 +358,13 @@ export function start(stage, signal, fallback, pauseSlowScene, ready) {
     const y = .10 * Math.sin(time.value * .38) - panY * .88;
     heading.value = x;
     pitch.value = y;
-    const cycle = time.value % 6;
-    const step = cycle < 2 ? 'request' : cycle < 3.5 ? 'process' : 'task';
+    const t = cycle.value;
+    const step = t < 2.1 ? 'request' : t < 4.5 ? 'process' : 'task';
     if (stage.dataset.step !== step) stage.dataset.step = step;
-    const scan = ramp((cycle - .55) / 1.25) * ramp((5.5 - cycle) / .85);
-    lift.value = Math.max(scan, hover.value, separation);
-    spread.value = separation + (1 - separation) * .58 * ramp((3.32 - cycle) / 1.42);
-    unit.value = Math.min(fitY * (1 - .09 * spread.value), fitX / (4.12 + 2.74 * spread.value));
-    model.visible = lift.value > .01;
-    ring.style.strokeDashoffset = Math.max(0, .9 - cycle / 3.8);
-    check.style.strokeDashoffset = Math.min(1, Math.max(0, (3.9 - cycle) / .4));
-    request.style.transform = `translateX(${-12 * (1 - ramp(cycle / .55) + ramp((cycle - 5.7) / .3))}px)`;
-    task.style.transform = `translateY(${-5 * Math.sin(ramp((cycle - 3.4) / .6) * Math.PI)}px)`;
+    ring.style.strokeDashoffset = Math.max(0, .9 - t / 5);
+    check.style.strokeDashoffset = 1 - ramp((t - 4.5) / .52);
+    request.style.transform = `translateX(${-12 * (1 - ramp(t / .55) + ramp((t - 6.9) / .3))}px)`;
+    task.style.transform = `translateY(${-6 * Math.sin(ramp((t - 4.5) / .6) * Math.PI)}px)`;
     const angle = yaw + (expanded ? x * .18 : 0);
     const tilt = elevation + (expanded ? y * .12 : 0);
     const radius = distance * Math.cos(tilt);
@@ -403,9 +391,13 @@ export function start(stage, signal, fallback, pauseSlowScene, ready) {
       const ease = 1 - Math.exp(-6 * dt);
       panX += (targetX - panX) * ease;
       panY += (targetY - panY) * ease;
-      if (!inspecting) time.value += dt;
-      spin.value += dt;
-      separation += (Number(inspecting) - separation) * ease;
+      time.value += dt;
+      cycle.value += dt;
+      if (cycle.value >= 7.2) {
+        cycle.value -= 7.2;
+        demo.value = advance();
+      }
+      burst.value *= 1 - ease;
       hover.value += (Number(overModel) - hover.value) * ease;
       draw();
       frames++;
@@ -420,11 +412,16 @@ export function start(stage, signal, fallback, pauseSlowScene, ready) {
     }
     if (playing && !signal.aborted) frame = requestAnimationFrame(tick);
   }
-  function sync(onScreen, play, inDialog) {
+  function sync(onScreen, play, inDialog, example) {
     const switched = expanded !== inDialog;
-    if (!switched && visible === onScreen && playing === (onScreen && play)) return;
+    if (example !== demo.value) {
+      demo.value = example;
+      cycle.value = play ? 0 : 5.8;
+      burst.value = play ? 1 : 0;
+      if (!play) hover.value = 0;
+      if (visible && onScreen && !switched && playing === play) return draw();
+    } else if (!switched && visible === onScreen && playing === (onScreen && play)) return;
     expanded = inDialog;
-    if (switched) overModel = false;
     visible = onScreen;
     playing = visible && play;
     cancelAnimationFrame(frame);
@@ -460,39 +457,40 @@ export function start(stage, signal, fallback, pauseSlowScene, ready) {
       }
     }
     if (chip) chip.visible = expanded;
-    if (!keepBuffer) renderer.setSize(w, h, false);
+    if (!keepBuffer && (canvas.width !== w || canvas.height !== h || !pixels.value)) renderer.setSize(w, h, false);
     pixels.value = h;
     camera.aspect = aspect.value = width / height;
     const center = stage.parentElement.getBoundingClientRect().top + height / 2;
-    const controls = inspect.parentElement.getBoundingClientRect();
+    const controls = next.parentElement.getBoundingClientRect();
     const gap = Math.min(center - request.getBoundingClientRect().bottom, controls.top - center);
     const reach = Math.min(height * .21, Math.max(22, gap - 3));
-    inspect.style.setProperty('--model-bottom', `${controls.bottom - center - reach}px`);
-    inspect.style.setProperty('--model-height', `${2 * reach}px`);
-    fitY = request.offsetHeight ? Math.max(.12, Math.min(.36, 1.51 * gap / height)) : .22;
-    fitX = 2 * controls.width / height;
+    next.style.setProperty('--model-bottom', `${controls.bottom - center - reach}px`);
+    next.style.setProperty('--model-height', `${2 * reach}px`);
+    const fitY = request.offsetHeight ? Math.max(.12, Math.min(.42, 1.68 * gap / height)) : .22;
+    unit.value = Math.min(fitY, controls.width / (1.85 * height));
     camera.zoom = Math.max(1, camera.aspect / 1.8);
     camera.updateProjectionMatrix();
     draw();
   }
   poster.addEventListener('load', () => { if (expanded && !chip) size(true); }, { signal });
   slider.addEventListener('input', () => { if (!playing) draw(); }, { signal });
-  inspect.addEventListener('click', () => {
-    setParts(!inspecting);
-    // Assemble always returns to the completed model, even from a paused scan.
-    const cycle = time.value % 6;
-    if (!inspecting && (cycle < 3.2 || cycle > 4.4)) time.value += 3.2 - cycle;
-    if (!playing) {
-      separation = Number(inspecting);
-      draw();
+  next.addEventListener('pointermove', event => {
+    if (!playing || event.pointerType === 'touch' || event.buttons || !unit.value) return;
+    const rect = stage.getBoundingClientRect();
+    const scale = 2 / (rect.height * unit.value);
+    mouseX.value = (event.clientX - rect.left - rect.width / 2) * scale;
+    mouseY.value = (rect.top + rect.height / 2 - event.clientY) * scale;
+    overModel = true;
+  }, { signal, passive: true });
+  next.addEventListener('pointerleave', () => { overModel = false; }, { signal });
+  next.addEventListener('focus', () => {
+    if (playing && next.matches(':focus-visible')) {
+      mouseX.value = mouseY.value = 0;
+      hover.value = 1;
     }
   }, { signal });
-  inspect.addEventListener('pointerenter', e => { overModel = e.pointerType !== 'touch'; }, { signal });
-  inspect.addEventListener('pointerleave', () => { overModel = false; }, { signal });
-  inspect.addEventListener('focus', () => { if (inspect.matches(':focus-visible')) overModel = true; }, { signal });
-  inspect.addEventListener('blur', () => { overModel = false; }, { signal });
-  inspect.hidden = false;
-  function resetPointer() { targetX = targetY = 0; }
+  next.addEventListener('blur', () => { overModel = false; }, { signal });
+  function resetPointer() { targetX = targetY = 0; overModel = false; }
   function follow(event) {
     if (!playing || event.buttons || event.pointerType === 'touch') return;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -506,6 +504,8 @@ export function start(stage, signal, fallback, pauseSlowScene, ready) {
   window.addEventListener('blur', resetPointer, { signal });
   stage.append(canvas);
   resize.observe(stage);
+  resize.observe(request);
+  resize.observe(next.parentElement);
   ready(2);
   return sync;
 }
