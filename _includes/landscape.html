@@ -1,22 +1,32 @@
 <div id="landscape" data-module="{{ '/assets/landscape.js' | relative_url }}?v={{ site.time | date: '%s' }}">
-  <div class="simulation" role="img" aria-label="Demo: AI reads a WhatsApp request for two pumps and creates a task for sales to prepare a quote.">
-    <div class="stage">
+  <div class="simulation" role="group" aria-label="Demo: AI reads a WhatsApp request for two pumps and creates a task for sales to prepare a quote.">
+    <div class="stage" aria-hidden="true">
       <img src="/assets/images/automation-1008.webp"
         srcset="/assets/images/automation-576.webp 576w, /assets/images/automation-1008.webp 1008w, /assets/images/automation-1512.webp 1512w, /assets/images/automation-2304.webp 2304w"
         sizes="(max-width: 680px) 130vw, (max-width: 1200px) 1008px, min(84vw, 1360px)" width="2304" height="1280" alt="" fetchpriority="high">
     </div>
-    <div class="signal request">
+    <div class="signal request" aria-hidden="true">
       {% include icon.html name="whatsapp" %}
-      <div><small>WhatsApp · Demo</small>A quote for two pumps, please.</div>
+      <div><small>WhatsApp · Demo</small>A quote for <span>two pumps,</span> please.</div>
     </div>
-    <div class="signal task">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-        <circle cx="12" cy="12" r="9.5" pathLength="1"/><path d="m7.75 12 3 3 5.75-6" pathLength="1"/>
-      </svg>
-      <div class="task-copy">
-        <span class="received"><small>WhatsApp inbox</small>Message received</span>
-        <span class="reading"><small>AI agent</small>Reading request…</span>
-        <span class="created"><small>Prepare quote · 2 pumps</small>Sales task created</span>
+    <div class="result">
+      <button id="inspect" type="button" aria-label="View parts of the demo pump" aria-describedby="pump-description" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+          <path d="m2 8 10-5 10 5-10 5Z"/><path d="m2 12 10 5 10-5m-20 4 10 5 10-5"/>
+        </svg>
+        <span>View parts</span>
+      </button>
+      <span id="pump-description" hidden>The centrifugal pump separates into its intake cover, impeller, casing, shaft and motor.</span>
+      <div class="signal task" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9.5" pathLength="1"/><path d="m7.75 12 3 3 5.75-6" pathLength="1"/>
+        </svg>
+        <div class="task-copy">
+          <span class="received"><small>WhatsApp inbox</small>Message received</span>
+          <span class="reading"><small>Reading the request</small>AI found 2 pumps</span>
+          <span class="created"><small>Prepare quote · 2 pumps</small>Sales task created</span>
+          <span class="parts"><small>Demo model</small>Centrifugal pump</span>
+        </div>
       </div>
     </div>
   </div>

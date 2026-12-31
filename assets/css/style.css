@@ -562,9 +562,11 @@ dialog::backdrop { background: rgb(5 9 13 / 78%); }
   .btn, .icon-btn, .preview, .expand {
     transition: transform .2s var(--ease), background-color .16s, border-color .16s, color .16s;
   }
-  .text-link .icon { transition: transform .2s var(--ease); }
-  .text-link:hover .icon { transform: translateX(3px); }
-  .icon-btn:active { transform: scale(.95); }
+  .text-link .icon, .preview img { transition: transform .35s var(--ease); }
+  .text-link:is(:hover, :focus-visible) .icon { transform: translateX(4px); }
+  .preview:is(:hover, :focus-visible) img { transform: scale(1.035); }
+  .preview:is(:hover, :focus-visible) .expand { transform: translate(2px, -2px); background: #151719; }
+  .btn:active, .preview:active, .icon-btn:active, #retry-delivery:active, .scene-tools button:active { scale: .97; }
   @media (min-height: 35em) {
     @container page (22em <= width < 48em) {
       .yearcard {

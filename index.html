@@ -49,24 +49,28 @@ description: I build AI tools for sales and operations, from WhatsApp follow-ups
   <section class="section" id="services" aria-labelledby="services-title">
     <div>
       <h2 id="services-title">How I work</h2>
-      <p class="lead">I start with a task your team repeats, like turning a WhatsApp message into a sales follow-up.</p>
+      <p class="lead">Before leading IT in India, I spent time on site learning how the teams worked. I still start with one request and the people who handle it.</p>
       {% include workflow.html %}
     </div>
     <div class="services">
       <details name="work" data-flow="automate" open>
-        <summary>Automate</summary>
-        <p>I use n8n and AI agents to turn messages and documents into records your team can search. A WhatsApp conversation can become a follow-up for a salesperson.</p>
-        <a class="text-link" tabindex="0" href="{% post_url 2026-12-14-from-german-pdf-to-interactive-catalog %}">Try a catalog filter {% include icon.html name="next" %}</a>
+        <summary>Follow the request</summary>
+        <p>Who follows up when a customer asks for a quote in a WhatsApp group? In Thailand, I built ALICE to bring group and individual chats into one inbox. Once I know who owns the next step, I can automate it with n8n and AI.</p>
+        <a class="text-link" href="#alice" tabindex="0">See the ALICE inbox {% include icon.html name="next" %}</a>
       </details>
       <details name="work" data-flow="build">
-        <summary>Build</summary>
-        <p>I build CRM and ERP tools around the way sales and operations teams handle requests. For ALICE v2, I moved the STNG foundation to Rust to reduce memory use.</p>
-        <a class="text-link" tabindex="0" href="#stng">See STNG ERP {% include icon.html name="next" %}</a>
+        <summary>Design for the search</summary>
+        <p>A buyer knows the motor power, but which page is the pump on? For Kelheim, I turned a German PDF into 790 searchable listings. In this example, I give power its own field so buyers can compare pumps. Dropping the comma in <span lang="de">7,5 kW</span> would change the rating tenfold.</p>
+        <a class="text-link" href="{% post_url 2026-12-14-from-german-pdf-to-interactive-catalog %}" tabindex="0">Try the catalog filter {% include icon.html name="next" %}</a>
       </details>
       <details name="work" data-flow="operate">
-        <summary>Operate</summary>
-        <p>I manage infrastructure, security, vendors and budgets for teams working across countries.</p>
-        <a class="text-link" tabindex="0" href="{{ '/about/#operations' | relative_url }}">Read about IT operations {% include icon.html name="next" %}</a>
+        <summary>Make retries safe</summary>
+        <p>I manage IT across countries, so I plan for lost connections. What if the task was saved but the confirmation never arrived? In this demo, I check the message ID before creating a task. Retry message 42 and sales still gets just one task.</p>
+        <div class="retry-demo" hidden>
+          <button id="retry-delivery" type="button" aria-controls="delivery-count">Retry delivery</button>
+          <output id="delivery-count" for="retry-delivery">1 delivery · 1 task</output>
+        </div>
+        <a class="text-link" href="{{ '/about/#operations' | relative_url }}" tabindex="0">My work in IT operations {% include icon.html name="next" %}</a>
       </details>
     </div>
   </section>

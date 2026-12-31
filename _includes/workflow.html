@@ -1,65 +1,72 @@
 <figure class="workflow" id="workflow" tabindex="-1">
   <div class="flow-board" id="flow-board">
-    <svg id="ai-automation-flow-svg" viewBox="0 0 480 132" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M116 66H196M284 66H364" stroke="#50493e"/>
-      <path class="flow-lines" d="M116 66H196M284 66H364" stroke="#ffbf55" stroke-dasharray="3 9"/>
-      <circle class="packet" cx="116" cy="66" r="5" fill="#ffd88b"/>
-      <g stroke="#756953" fill="#1a1f25">
-        <rect class="from" x="42" y="28" width="76" height="76" rx="16"/>
-        <rect class="through" x="196" y="22" width="88" height="88" rx="20" stroke="#ffbf55"/>
-        <rect class="to" x="362" y="28" width="76" height="76" rx="16"/>
-      </g>
+    <svg id="ai-automation-flow-svg" viewBox="0 0 480 160" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <defs>
+        <g id="quote-sheet">
+          <rect x="334" y="26" width="92" height="106" rx="10" fill="#20282f" transform="rotate(8 380 79)" stroke="#697681"/>
+          <rect x="324" y="22" width="92" height="106" rx="10" fill="#20282f"/>
+          <path d="M344 49h51m-51 32h43m-43 13h21" stroke="#a4afb7"/>
+          <path d="M344 66h37" stroke="#ffbf55" stroke-width="6"/>
+          <rect x="349" y="16" width="42" height="14" rx="6" fill="#34302b" stroke="#ffcb79"/>
+        </g>
+        <g id="envelope" fill="#20282f">
+          <rect x="39" y="46" width="110" height="76" rx="9"/>
+          <path d="m42 51 46 33q6 4 12 0l46-33m-104 67 32-28m72 28-32-28"/>
+          <rect x="74" y="87" width="40" height="26" rx="5" fill="#382d20" stroke="none"/>
+          <text x="94" y="106" fill="#ffcb79" stroke="none">42</text>
+        </g>
+      </defs>
       <g class="flow-automate">
-        <g stroke="#f1ede5">
-          <path d="M62 44h27q6 0 6 6v12q0 6-6 6H72l-8 7v-7h-2q-5 0-5-6V50q0-6 5-6Z"/>
-          <path d="M66 54h20m-20 6h12"/>
-          <path d="M80 64h20q5 0 5 5v10q0 5-5 5h-2v7l-8-7H80q-6 0-6-5V69q0-5 6-5Z" fill="#433526" stroke="#ffbf55"/>
+        <g class="inbox">
+          <path d="M58 77V42q0-13 13-13h71q13 0 13 13v32q0 13-13 13h-4v17l-23-17H71q-13 0-13-10Z" stroke="#84919a" fill="#20282f"/>
+          <path d="M77 47h59" stroke="#a4afb7"/>
+          <path d="M31 75q0-14 14-14h74q14 0 14 14v26q0 14-14 14H72l-22 17v-17h-5q-14 0-14-14Z" stroke="#ffcb79" fill="#382d20"/>
+          <path class="writing" d="M51 82h61m-61 13h32" stroke="#ffcb79" stroke-width="5" pathLength="1"/>
         </g>
-        <g stroke="#ffbf55">
-          <rect x="214" y="40" width="52" height="52" rx="7"/>
-          <path d="M228 40v-5m12 5v-5m12 5v-5m-24 62v-5m12 5v-5m12 5v-5m-43-38h5m-5 12h5m-5 12h5m52-24h5m-5 12h5m-5 12h5"/>
-          <path d="m224 77 9-23h2l9 23m-17-7h14m12-16v23" stroke-width="4"/>
-        </g>
-        <g stroke="#f1ede5">
-          <rect x="382" y="45" width="36" height="44" rx="5"/>
-          <rect x="392" y="41" width="16" height="8" rx="3" fill="#1a1f25"/>
-          <path d="M390 59h19m-19 8h10m-10 8h7"/>
-        </g>
-        <circle cx="413" cy="80" r="13" fill="#243932" stroke="#90e7bd"/>
-        <path class="done" d="m407 80 4 4 8-9" pathLength="1" stroke="#90e7bd"/>
+        <use class="record" href="#quote-sheet"/>
+        <path class="flow-lines" d="M158 95q54-88 145-32" stroke="#b69765" stroke-dasharray="3 8"/>
+        <path class="plane" d="m216 51 51-22-19 52-10-19Zm22 11 29-33" stroke="#ffd794" fill="#9b6123"/>
       </g>
       <g class="flow-build">
-        <g stroke="#f1ede5">
-          <rect x="58" y="45" width="44" height="42" rx="5"/>
-          <path d="M58 55h44M65 64h29M65 72h17"/>
-          <path d="M89 78h6" stroke="#ffbf55" stroke-width="4"/>
+        <g class="inbox">
+          <path d="M44 22h72l26 26v90H44Z" fill="#20282f"/>
+          <path d="M116 22v26h26M62 43h34M62 59h60m-60 54h40m-40 12h62" stroke="#a4afb7"/>
+          <text x="93" y="94" lang="de">7,5 kW</text>
+          <path class="scan" d="M34 76h118" stroke="#ffcb79" stroke-width="4"/>
         </g>
-        <path d="m226 54-12 12 12 12m28-24 12 12-12 12m-9-30-10 36" stroke="#ffbf55" stroke-width="4"/>
-        <g stroke="#f1ede5">
-          <ellipse cx="400" cy="50" rx="20" ry="8"/>
-          <path d="M380 50v32c0 11 40 11 40 0V50M380 66c0 11 40 11 40 0"/>
+        <g class="lens" stroke="#ffcb79">
+          <circle cx="228" cy="70" r="27" fill="#382d20"/>
+          <path d="m248 90 21 21" stroke-width="9"/>
+          <path d="M213 68a15 15 0 0 1 14-13"/>
         </g>
-        <path class="done" d="M388 63h4m-4 16h4" pathLength="1" stroke="#90e7bd"/>
+        <g class="record">
+          <rect x="312" y="24" width="126" height="112" rx="10" fill="#20282f"/>
+          <path d="M336 91h74m-60-18h-15v-8h15m11-10V43h12v13m-16-13h20m6 20h25v18h-25m7-13v8m6-8v8m6-8v8" stroke="#a4afb7"/>
+          <circle cx="366" cy="71" r="18"/><circle cx="366" cy="71" r="8" stroke="#ffcb79"/>
+          <text x="375" y="119">7.5 kW</text>
+        </g>
       </g>
       <g class="flow-operate">
-        <path d="M76 46q4-7 8 0l20 35q3 6-4 6H60q-7 0-4-6Z" stroke="#f1ede5"/>
-        <path d="M80 58v10m0 9v.1" stroke="#ffbf55" stroke-width="4"/>
-        <g stroke="#ffbf55">
-          <path d="M216 48h48m-48 18h48m-48 18h48"/>
-          <g fill="#1a1f25"><circle cx="231" cy="48" r="5"/><circle cx="251" cy="66" r="5"/><circle cx="237" cy="84" r="5"/></g>
+        <use href="#envelope" transform="translate(12 -13)" stroke="#84919a"/>
+        <use class="duplicate" href="#envelope"/>
+        <g class="retry-arrow" stroke="#ffcb79" stroke-width="4">
+          <path d="M211 79a29 29 0 0 1 51-18l6 8m-15 0h15V54m1 29a29 29 0 0 1-51 18l-6-8m15 0h-15v15"/>
         </g>
-        <path d="M376 81V46M376 85h48" stroke="#f1ede5"/>
-        <path class="done" d="M378 68h10l6-10 6 16 8-26 6 20h9" pathLength="1" stroke="#90e7bd"/>
+        <use href="#quote-sheet"/>
+      </g>
+      <g class="stamp">
+        <circle cx="414" cy="118" r="21" fill="#15332b" stroke="#90e7bd"/>
+        <path class="done" d="m404 118 7 7 14-15" pathLength="1" stroke="#90e7bd" stroke-width="4"/>
       </g>
     </svg>
-    <div class="flow-labels flow-automate"><span>WhatsApp</span><span>AI agent</span><span>Sales task</span></div>
-    <div class="flow-labels flow-build"><span>CRM form</span><span>API</span><span>Database</span></div>
-    <div class="flow-labels flow-operate"><span>Alert</span><span>Repair</span><span>Online</span></div>
+    <div class="flow-labels flow-automate"><span>WhatsApp</span><span>Sales task</span></div>
+    <div class="flow-labels flow-build"><span>German PDF</span><span>Catalog entry</span></div>
+    <div class="flow-labels flow-operate"><span>Message 42</span><span>One task</span></div>
   </div>
   <figcaption>
-    <span class="flow-automate">Sales gets a task to quote two pumps.</span>
-    <span class="flow-build">The CRM saves the request as a lead.</span>
-    <span class="flow-operate">I fix the issue and check the service.</span>
+    <span class="flow-automate">Demo: AI asks sales to quote two pumps.</span>
+    <span class="flow-build">Sample: <span lang="de">7,5 kW</span> becomes 7.5 kW.</span>
+    <span class="flow-operate">Demo: each retry carries the same ID.</span>
     <button type="button" id="flow-motion" aria-controls="flow-board" aria-label="Pause workflow animation" hidden>
       {% include icon.html name="pause" %}{% include icon.html name="play" %}<span>Pause</span>
     </button>

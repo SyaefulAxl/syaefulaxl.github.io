@@ -12,7 +12,8 @@
   color: var(--text);
   margin-top: calc(-1 * var(--bar));
 }
-.scenery, .hero::after { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.scenery, .hero::after { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.intro, .horizon { z-index: 1; }
 .scenery { overflow: clip; }
 .scenery #landscape {
   position: absolute;
@@ -27,14 +28,12 @@
 .stage { position: relative; }
 .stage img, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stage img { object-fit: cover; }
-.signal {
-  position: absolute;
+.signal, #inspect {
   z-index: 1;
   display: flex;
   align-items: center;
   gap: .75rem;
   width: max-content;
-  max-width: 52%;
   padding: .75rem 1rem;
   font-size: clamp(.875rem, 1.1vw, 1rem);
   font-weight: 500;
@@ -47,26 +46,76 @@
 }
 .signal small { display: block; margin-bottom: .125rem; color: #c9ced2; font-size: .8em; }
 .signal .icon { color: #ffcb79; width: 1.5em; height: 1.5em; }
-.request { left: 40%; top: 24%; translate: -50% -50%; }
-.task { right: 34%; bottom: 21%; translate: 50% 50%; }
+.request { position: absolute; max-width: 52%; left: 40%; top: 24%; translate: -50% -50%; }
+.request span { padding: .08em .16em; margin-inline: -.07em; }
+.result {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 21%;
+  translate: -50% 50%;
+  width: min(50%, 36rem);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  pointer-events: none;
+}
+#inspect {
+  z-index: auto;
+  backdrop-filter: none;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 44px;
+  padding: .5rem .75rem;
+  border-radius: .625rem;
+  font-size: .875rem;
+  gap: .5rem;
+  border-color: #aaa398;
+}
+#inspect .icon { width: 1.1rem; height: 1.1rem; }
+/* The model and its label are one button. Leave the text and page controls free. */
+#inspect::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 var(--model-bottom);
+  height: var(--model-height);
+}
+#inspect:is(:focus-visible, :active), .stage[data-parts] ~ .result #inspect {
+  color: #17130c;
+  background: #ffcb79;
+  border-color: #ffcb79;
+}
+@media (hover: hover) {
+  #inspect:hover { border-color: #ffcb79; background: #352718; color: #ffdc9f; }
+}
+.task { margin-left: auto; }
 .task .icon { color: #90e7bd; stroke-dasharray: 1; }
 .task-copy { display: grid; }
 .task-copy > span { grid-area: 1 / 1; visibility: hidden; }
-.stage[data-step="request"] ~ .task .received,
-.stage[data-step="process"] ~ .task .reading,
-.stage:is(:not([data-step]), [data-step="task"]) ~ .task .created { visibility: visible; }
+.stage[data-step="request"]:not([data-parts]) ~ .result .received,
+.stage[data-step="process"]:not([data-parts]) ~ .result .reading,
+.stage:is(:not([data-step]), [data-step="task"]):not([data-parts]) ~ .result .created,
+.stage[data-parts] ~ .result .parts { visibility: visible; }
 .stage[data-step="request"] ~ .request { border-color: #ffca76; }
-.stage[data-step="task"] ~ .task { border-color: #90e7bd; }
-.stage[data-step]:not([data-step="task"]) ~ .task .icon { color: #ffcb79; }
+.stage:is([data-step="process"], [data-parts]) ~ .request span { background: #ffcb79; color: #15110d; border-radius: .2em; }
+.stage[data-step="task"]:not([data-parts]) ~ .result .task { border-color: #90e7bd; }
+.stage[data-step]:not([data-step="task"]) ~ .result .task .icon { color: #ffcb79; }
+.stage[data-parts] ~ .result .task .icon { display: none; }
 @container scene (width < 56rem) {
   .request { left: 45%; }
-  .task { right: 39%; }
+  #inspect { font-size: .8rem; padding: .5rem; }
 }
-@container scene (width < 33rem) or (height < 26rem) {
+@container scene (width < 42rem) or (height < 26rem) {
   .signal { padding: .45rem .65rem; gap: .5rem; font-size: .8rem; max-width: 86%; border-radius: .65rem; }
   .signal small { display: none; }
+}
+@container scene (width < 33rem) or (height < 26rem) {
   .request { left: 6%; top: 10%; translate: 0; }
-  .task { right: 6%; bottom: 10%; translate: 0; }
+  .result { width: 88%; bottom: 10%; translate: -50% 0; }
+}
+@container scene (width < 19.5rem) or (height < 11rem) {
+  #inspect { min-width: 44px; justify-content: center; font-size: .75rem; padding: .375rem; }
+  #inspect .icon { display: none; }
 }
 @container scene (width < 16rem) or (height < 11rem) {
   .signal { display: none; }
@@ -151,14 +200,15 @@
 #services { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: clamp(2rem, 8vw, 8rem); }
 .workflow { margin-top: 1.75rem; text-align: center; }
 .flow-board {
-  padding: 1.25rem .75rem;
+  padding: 1rem .75rem 1.25rem;
   border-radius: var(--radius);
-  background: radial-gradient(#3b3630 .8px, transparent 1px) center/16px 16px, #14171a;
-  border: 1px solid #383734;
+  color: #f1ede5;
+  background: radial-gradient(#343b42 .8px, transparent 1px) center/16px 16px, #12181d;
+  border: 1px solid #373e45;
 }
 .flow-board svg { width: 100%; }
-.flow-labels { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); color: #f1ede5; font-size: .875rem; }
-.flow-labels span:nth-child(2) { color: #ffcb79; }
+.flow-board text { text-anchor: middle; font-size: 21px; font-weight: 600; stroke: none; fill: #ffcb79; }
+.flow-labels { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16%; font-size: .875rem; }
 .workflow figcaption {
   display: flex;
   align-items: center;
@@ -188,10 +238,23 @@
 }
 .services summary::-webkit-details-marker { display: none; }
 .services summary:focus-visible { outline-offset: 0; }
-.services summary:hover { color: var(--accent); }
+.services summary:is(:hover, :focus-visible), .services [open] summary { color: var(--accent); }
 .services summary::after { content: "+"; color: var(--accent); font-weight: 400; }
 .services [open] summary::after { content: "−"; }
 .services .text-link { margin-block: .5rem 1rem; }
+.retry-demo { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; margin-top: 1rem; }
+#retry-delivery {
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--control);
+  border-radius: .625rem;
+  padding: .5rem .875rem;
+  min-height: 44px;
+  font-size: .94rem;
+  font-weight: 540;
+}
+#retry-delivery:is(:hover, :focus-visible) { color: var(--accent); border-color: currentColor; }
+#delivery-count { color: var(--muted); font-size: .94rem; font-variant-numeric: tabular-nums; }
 .marquee {
   margin-top: var(--space);
   color: var(--secondary);
@@ -236,6 +299,8 @@
   #controls label { gap: 0 .5rem; }
 }
 @media (max-height: 480px) {
+  #landscape-view { max-height: calc(100dvh - 1rem); padding-block: .25rem; }
+  #landscape-title { font-size: 1rem; }
   #landscape-view .simulation { height: max(6rem, 100dvh - 11rem); }
 }
 
@@ -248,23 +313,48 @@
   .intro h1 { animation-delay: 50ms; }
   .intro .lead { animation-delay: 100ms; }
   .intro .actions { animation-delay: 150ms; }
-  .workflow.running .flow-lines { animation: flow 1.2s linear infinite; }
-  .workflow.running .packet { animation: route 5s var(--ease) infinite; }
-  .workflow.running .from { animation: receive 5s ease infinite; }
-  .workflow.running .through { animation: process 5s ease infinite; transform-origin: 240px 66px; }
-  .workflow.running .to { animation: deliver 5s ease infinite; }
-  .workflow.running .done { stroke-dasharray: 1; animation: complete 5s ease infinite; }
-  .workflow:has([data-paused]) .flow-board * { animation-play-state: paused; }
-  @keyframes flow { to { stroke-dashoffset: -24; } }
-  @keyframes route {
-    0%, 12% { transform: translateX(0); }
-    32%, 48% { transform: translateX(124px); }
-    70%, 100% { transform: translateX(264px); }
+  .workflow.running :is(.inbox, .writing, .plane, .record, .lens, .scan, .duplicate, .retry-arrow, .stamp, .done) {
+    animation: var(--action) 5s var(--ease) infinite;
+    transform-box: fill-box;
+    transform-origin: center;
   }
-  @keyframes receive { 0%, 18% { stroke: #ffbf55; } 30%, 100% { stroke: #756953; } }
-  @keyframes process { 30%, 44% { transform: scale(1.07); fill: #463723; } }
-  @keyframes deliver { 65%, 91% { stroke: #90e7bd; } }
-  @keyframes complete { 0%, 62% { stroke-dashoffset: 1; } 76%, 100% { stroke-dashoffset: 0; } }
+  .inbox { --action: receive; }
+  .workflow .writing { --action: write; stroke-dasharray: 1; }
+  .plane { --action: send; }
+  .record { --action: file-record; }
+  .lens { --action: search-record; }
+  .scan { --action: scan-page; }
+  .duplicate { --action: retry; }
+  .retry-arrow { --action: turn; }
+  .stamp { --action: confirm; }
+  .workflow .done { --action: complete; stroke-dasharray: 1; }
+  .workflow:has([data-paused]) .flow-board * { animation-play-state: paused; }
+  @keyframes receive { 0%, 100% { transform: translate(-12px, 4px) rotate(-6deg); } 15%, 86% { transform: none; } }
+  @keyframes write { 0%, 5% { stroke-dashoffset: 1; } 22%, 100% { stroke-dashoffset: 0; } }
+  @keyframes send {
+    0%, 16% { transform: translate(-92px, 35px) scale(.35); opacity: 0; }
+    24% { opacity: 1; }
+    38% { transform: translate(0, -8px) rotate(34deg); }
+    53% { opacity: 1; }
+    60%, 100% { transform: translate(94px, 15px) rotate(72deg) scale(.5); opacity: 0; }
+  }
+  @keyframes file-record { 0%, 46%, 100% { transform: translateY(9px) scale(.91); } 62%, 92% { transform: none; } }
+  @keyframes search-record { 12% { transform: translate(-28px, -16px); } 50%, 60% { transform: translate(31px, 13px); } }
+  @keyframes scan-page { 0%, 100% { transform: translateY(-44px); opacity: 0; } 14%, 40% { opacity: 1; } 49%, 80% { transform: translateY(54px); opacity: 0; } }
+  @keyframes retry { 0%, 24%, 100% { transform: translate(12px, -13px); } 43% { transform: translate(-8px, 9px); } 64%, 84% { transform: none; } }
+  @keyframes turn { 0%, 18% { transform: rotate(0); } 62%, 100% { transform: rotate(360deg); } }
+  @keyframes confirm { 0%, 54%, 100% { transform: scale(.6); opacity: 0; } 65%, 92% { transform: scale(1); opacity: 1; } }
+  @keyframes complete { 0%, 63% { stroke-dashoffset: 1; } 75%, 100% { stroke-dashoffset: 0; } }
+  .services summary, details[open] #retry-delivery, .scene-tools button {
+    transition: color .18s, background-color .18s, border-color .18s;
+  }
+  .services summary::after, .hero .btn .icon, #inspect .icon { transition: transform .22s var(--ease); }
+  .services summary:hover::after { transform: scale(1.25); }
+  .services details[open] > :not(summary) { animation: enter .22s var(--ease); }
+  .hero .primary:is(:hover, :focus-visible) .icon { transform: translateY(3px); }
+  .hero .btn:not(.primary):is(:hover, :focus-visible) .icon { transform: translate(2px, -2px); }
+  #inspect:is(:hover, :focus-visible) .icon { transform: translateY(-2px); }
+  #inspect:active .icon, .services summary:active::after { transform: scale(.84); }
   @supports (animation-timeline: view()) {
     .scenery { animation: parallax linear both; animation-timeline: scroll(root); animation-range: 0 800px; }
     .marquee div { animation: move linear both; animation-timeline: view(); }
@@ -280,7 +370,7 @@
   .intro { max-width: 50%; }
   .scenery #landscape { left: 75%; top: 50%; translate: -50% -50%; height: min(100%, 69vw); }
   .scenery .request { left: 50%; }
-  .scenery .task { right: 43%; }
+  .scenery .result { width: 54%; }
   .hero::after { background: linear-gradient(90deg, #0b0f13da, #0b0f13a6 45%, transparent 56%), linear-gradient(0deg, #0b0f13, transparent 16%); }
 }
 @media (max-width: 760px) {
@@ -314,7 +404,8 @@
   }
   .scenery .signal { font-size: .75rem; padding: .375rem .625rem; }
   .scenery .request { top: calc(44px + 1.5rem); left: 7%; translate: none; }
-  .scenery .task { bottom: calc(44px + 1.5rem); right: 7%; translate: none; }
+  .scenery .result { bottom: calc(38px + 1.5rem); width: 86%; translate: -50% 0; }
+  .scenery #inspect { font-size: .75rem; padding: .375rem .5rem; }
   .hero::after { background: linear-gradient(0deg, #0b0f13, #0b0f1399 44px, transparent 64px); }
   .horizon > * { font-size: .8rem; gap: .375rem; }
   .section-heading h2 { font-size: clamp(1.7rem, 6vw, 2rem); }

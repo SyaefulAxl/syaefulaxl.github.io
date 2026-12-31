@@ -225,6 +225,21 @@
   }
 
   const landscape = document.getElementById('landscape');
+  const retryDelivery = document.getElementById('retry-delivery');
+  if (retryDelivery) {
+    const count = document.getElementById('delivery-count');
+    const messageId = 42;
+    const tasks = new Set([messageId]);
+    let deliveries = 1;
+    retryDelivery.parentElement.hidden = false;
+    retryDelivery.addEventListener('click', () => {
+      tasks.add(messageId);
+      count.textContent = `${++deliveries} deliveries · ${tasks.size} task`;
+      for (const animation of document.getElementById('flow-board').getAnimations({ subtree: true })) {
+        if (animation.playState === 'running') animation.currentTime = 0;
+      }
+    });
+  }
   if (landscape && 'IntersectionObserver' in window) {
     const motion = document.getElementById('motion');
     const tools = motion.parentElement;
@@ -321,7 +336,9 @@
     });
     document.querySelector('.services').addEventListener('toggle', event => {
       if (event.target.open) {
-        for (const animation of workflow.getAnimations({ subtree: true })) animation.currentTime = 0;
+        for (const animation of workflow.getAnimations({ subtree: true })) {
+          animation.currentTime = flowMotion.hasAttribute('data-paused') ? 1850 : 0;
+        }
       }
     }, true);
     const observer = new IntersectionObserver(entries => {

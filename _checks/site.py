@@ -121,7 +121,15 @@ def check(root):
                 order = ["bandung", "landscape", "projects", "services", "workflow", "feedback", "posts-title", "career"]
                 required.update(PROJECTS)
                 required.update(order + ["landscape-slot", "landscape-view", "viewpoint", "motion",
-                                         "explore", "flow-board", "ai-automation-flow-svg", "flow-motion"])
+                                         "explore", "inspect", "pump-description", "flow-board", "ai-automation-flow-svg",
+                                         "flow-motion", "retry-delivery", "delivery-count"])
+                if not any(b.get("id") == "inspect" and b.get("aria-label") and "hidden" in b
+                           and b.get("aria-describedby") == "pump-description"
+                           for b in doc.tags["button"]):
+                    problems.append("/: pump control needs a label and must wait for the renderer")
+                if not any(o.get("id") == "delivery-count" and o.get("for") == "retry-delivery"
+                           for o in doc.tags["output"]):
+                    problems.append("/: retry demo needs a delivery counter linked to its button")
                 if [tag.get("data-flow") for tag in doc.tags["details"]] != ["automate", "build", "operate"]:
                     problems.append("/: missing workflow examples")
                 if [item for item in doc.ids if item in order] != order:
