@@ -5,9 +5,6 @@ description: I build AI tools for sales and operations, from WhatsApp follow-ups
 ---
 {% assign person = site.data.person %}
 <header class="hero" id="bandung" tabindex="-1">
-  <div class="scenery" id="landscape-slot">
-    {% include landscape.html %}
-  </div>
   <div class="wrap">
     <div class="intro">
       <p class="availability">
@@ -21,13 +18,16 @@ description: I build AI tools for sales and operations, from WhatsApp follow-ups
         <a class="btn" tabindex="0" href="{{ person.chat }}" aria-label="Let’s talk on WhatsApp">Let’s talk {% include icon.html name="external" %}</a>
       </div>
     </div>
+    <div class="scenery" id="landscape-slot">
+      {% include landscape.html %}
+    </div>
     <div class="horizon">
       <span id="bandung-title">{% include icon.html name="pin" %} Bandung, Indonesia</span>
       <div class="scene-tools" hidden>
         <button id="motion" type="button" aria-controls="landscape" aria-label="Pause animation">
           {% include icon.html name="pause" %}{% include icon.html name="play" %}<span>Pause</span>
         </button>
-        <button id="explore" type="button" aria-haspopup="dialog" aria-controls="landscape-view" aria-label="Expand landscape" data-tip="Expand landscape" hidden>{% include icon.html name="expand" %}</button>
+        <button id="explore" type="button" aria-haspopup="dialog" aria-controls="landscape-view" aria-label="Expand AI simulation" data-tip="Expand AI simulation" hidden>{% include icon.html name="expand" %}</button>
       </div>
     </div>
   </div>
@@ -39,7 +39,7 @@ description: I build AI tools for sales and operations, from WhatsApp follow-ups
       <h2 id="projects-title">Selected projects</h2>
       <a class="text-link" tabindex="0" href="{{ '/album/' | relative_url }}">View album {% include icon.html name="next" %}</a>
     </div>
-    <p class="caption">Interface illustrations use sample data.</p>
+    <p class="caption">Select a screenshot to enlarge it. ALICE, Kelheim and STNG require sign-in.</p>
     <div class="projects">
       {% for project in site.data.projects %}{% include project.html project=project %}{% endfor %}
     </div>
@@ -49,21 +49,21 @@ description: I build AI tools for sales and operations, from WhatsApp follow-ups
   <section class="section" id="services" aria-labelledby="services-title">
     <div>
       <h2 id="services-title">How I work</h2>
-      <p class="lead">I start with the task your team does every day. I design the interface and database, build the software and support it after launch.</p>
+      <p class="lead">I start with a task your team repeats, like turning a WhatsApp message into a sales follow-up.</p>
       {% include workflow.html %}
     </div>
     <div class="services">
-      <details name="work" open>
+      <details name="work" data-flow="automate" open>
         <summary>Automate</summary>
         <p>I use n8n and AI agents to turn messages and documents into records your team can search. A WhatsApp conversation can become a follow-up for a salesperson.</p>
         <a class="text-link" tabindex="0" href="{% post_url 2026-12-14-from-german-pdf-to-interactive-catalog %}">Try a catalog filter {% include icon.html name="next" %}</a>
       </details>
-      <details name="work">
+      <details name="work" data-flow="build">
         <summary>Build</summary>
         <p>I build CRM and ERP tools around the way sales and operations teams handle requests. For ALICE v2, I moved the STNG foundation to Rust to reduce memory use.</p>
         <a class="text-link" tabindex="0" href="#stng">See STNG ERP {% include icon.html name="next" %}</a>
       </details>
-      <details name="work">
+      <details name="work" data-flow="operate">
         <summary>Operate</summary>
         <p>I manage infrastructure, security, vendors and budgets for teams working across countries.</p>
         <a class="text-link" tabindex="0" href="{{ '/about/#operations' | relative_url }}">Read about IT operations {% include icon.html name="next" %}</a>
@@ -89,17 +89,17 @@ description: I build AI tools for sales and operations, from WhatsApp follow-ups
   </section>
 
   <section class="section journey" id="career" aria-labelledby="career-title">
-    <div>
+    <div class="section-heading">
       <h2 id="career-title">15 years in IT</h2>
-      <p class="lead">I started with a Samba server at school and a network access portal in college. Today I manage IT in Bandung and build tools for teams across borders.</p>
       <a class="text-link" tabindex="0" href="{{ '/about/#experience' | relative_url }}">My career timeline {% include icon.html name="next" %}</a>
     </div>
+    <p class="lead">I started with a Samba server at school and a network access portal in college. Here are three milestones from my work across borders.</p>
     {% include timeline.html %}
   </section>
 </div>
 <dialog id="landscape-view" aria-labelledby="landscape-title">
   <div class="dialog-bar">
-    <h2 id="landscape-title">Bandung highlands</h2>
-    <button type="button" class="icon-btn" data-close aria-label="Close landscape" autofocus>{% include icon.html name="close" %}</button>
+    <h2 id="landscape-title">From message to sales task</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close AI simulation" autofocus>{% include icon.html name="close" %}</button>
   </div>
 </dialog>

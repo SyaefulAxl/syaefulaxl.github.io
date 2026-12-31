@@ -5,7 +5,8 @@
   {%- assign full = '/assets/' | append: include.name | append: '.webp' -%}
 {%- endif -%}
 {%- assign label = artwork.name | default: artwork.title -%}
-<a class="preview" tabindex="0" href="{{ full | relative_url }}" data-title="{{ label | escape }}" aria-label="Enlarge {{ label | escape }} illustration">
+{%- if artwork.source -%}{%- assign label = label | append: ' · ' | append: artwork.source -%}{%- endif -%}
+<a class="preview" tabindex="0" href="{{ full | relative_url }}" data-title="{{ label | escape }}" aria-label="Enlarge {{ label | escape }}">
   {% include image.html name=include.name art=artwork sizes=include.sizes loading=include.loading %}
   <span class="expand">{% include icon.html name="expand" %}</span>
 </a>

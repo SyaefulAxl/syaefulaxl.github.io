@@ -1,7 +1,9 @@
 const retry = new URL(import.meta.url).searchParams.get('retry');
 const THREE = await import('./vendor/three-r188.min.js' + (retry ? `?retry=${retry}` : ''));
 
-// One repeating noise field supplies both the rock texture and the cloud volume.
+// The poster and the GPU traces share a 48° lens looking down at the board.
+const yaw = .42, elevation = 40 * Math.PI / 180, distance = 5.15;
+
 function textures() {
   const values = new Uint8Array(32 ** 3);
   let seed = 2026;
@@ -10,57 +12,62 @@ function textures() {
     values[i] = seed >>> 24;
   }
   const clouds = new THREE.Data3DTexture(values, 32, 32, 32);
-  // Roughness uses the green channel, height uses red.
-  const pixels = new Uint8Array(128 * 64 * 4);
-  for (let i = 0; i < pixels.length; i += 4) {
-    pixels[i] = values[i];
-    pixels[i + 1] = 145 + values[i] * .42;
-    pixels[i + 3] = 255;
-  }
-  const rock = new THREE.DataTexture(pixels, 128, 64);
-  rock.repeat.set(16, 14);
   clouds.format = THREE.RedFormat;
   clouds.wrapR = THREE.RepeatWrapping;
-  for (const texture of [rock, clouds]) {
+  const surface = values.slice();
+  for (let i = 1; i < surface.length; i += 4) surface[i] = 200 + surface[i] * .2;
+  const grain = new THREE.DataTexture(surface, 128, 64);
+  grain.repeat.set(12, 16);
+  for (const texture of [grain, clouds]) {
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
     texture.minFilter = texture.magFilter = THREE.LinearFilter;
     texture.needsUpdate = true;
   }
-  return { clouds, rock };
+  return { clouds, grain };
 }
 
-function terrain(rock) {
-  const geometry = new THREE.PlaneGeometry(58, 42, 232, 176);
-  geometry.rotateX(-Math.PI / 2);
-  geometry.translate(0, 0, -12);
-  const vertices = geometry.attributes.position;
-  for (let i = 0; i < vertices.count; i++) {
-    const x = vertices.getX(i);
-    const d = Math.max(0, 7 - vertices.getZ(i));
-    const bend = Math.sin(Math.log(1 + d) * 5.8 + .9) * (.65 + .064 * d);
-    const side = Math.max(0, Math.abs(x - bend) - .46);
-    const slope = Math.min(1, side / (2.1 + d * .21));
-    let height = .4;
-    let u = x * .33 + Math.sin(d * .46);
-    let v = d * .41 + Math.cos(x * .35);
-    for (let octave = 0; octave < 6; octave++) {
-      const ridge = 1 - Math.abs(Math.sin(u) * .63 + Math.cos(v) * .37);
-      height += ridge * ridge * 2.45 * .52 ** octave;
-      [u, v] = [1.68 * u + 1.21 * v, 1.68 * v - 1.21 * u];
+// Only the expanded camera needs a textured mesh. Back-project the same image
+// onto the lid, contacts and board without fetching a second set of textures.
+function processor(poster, grain) {
+  const surface = document.createElement('canvas');
+  surface.width = 1512;
+  surface.height = 840;
+  const ctx = surface.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(poster, 0, 0, surface.width, surface.height);
+  const { data, width, height } = ctx.getImageData(0, 0, surface.width, surface.height);
+  const map = new THREE.DataTexture(new Uint8Array(data.buffer), width, height);
+  map.colorSpace = 'srgb';
+  map.magFilter = map.minFilter = THREE.LinearFilter;
+  map.needsUpdate = true;
+  // Extend the board past the image so the slider and pointer can pan together.
+  const geometry = new THREE.PlaneGeometry(3.6, 1.6, 288, 128);
+  const { position, uv } = geometry.attributes;
+  const a = Math.cos(yaw), b = Math.sin(yaw);
+  const c = Math.cos(elevation), s = Math.sin(elevation);
+  const lens = 2 * Math.tan(24 * Math.PI / 180);
+  for (let i = 0; i < position.count; i++) {
+    const u = position.getX(i), v = .1 - position.getY(i);
+    uv.setXY(i, .5 + u / 1.8, .5 + v);
+    for (const [y, edge] of [[.077, .91], [.015, .96], [-.115, 1.09], [-.225, Infinity]]) {
+      const depth = (v * lens * (distance - y * s) + y * c) / (s + v * lens * c);
+      const right = u * lens * (distance - depth * c - y * s);
+      const x = a * right + b * depth, z = a * depth - b * right;
+      if (Math.max(Math.abs(x), Math.abs(z)) <= edge) {
+        position.setXYZ(i, x, y, z);
+        break;
+      }
     }
-    vertices.setY(i, -.15 + slope ** 1.4 * height * (.85 + d * .018));
   }
   geometry.computeVertexNormals();
   return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
-    color: 0x413c36, roughness: .96, roughnessMap: rock, bumpMap: rock, bumpScale: .09
+    map, metalness: .1, roughness: .91, roughnessMap: grain, bumpMap: grain, bumpScale: .006
   }));
 }
 
-function sky(clouds, time, aspect, heading, pitch, crop) {
+function atmosphere(clouds, uniforms) {
   const material = new THREE.ShaderMaterial({
-    depthWrite: false,
-    depthTest: false,
-    uniforms: { clouds: { value: clouds }, time, aspect, heading, pitch, crop },
+    transparent: true, depthWrite: false, depthTest: false,
+    uniforms: { ...uniforms, clouds: { value: clouds } },
     vertexShader: `
       varying vec2 screen;
       void main() {
@@ -70,57 +77,26 @@ function sky(clouds, time, aspect, heading, pitch, crop) {
     fragmentShader: `
       uniform highp sampler3D clouds;
       uniform float time, aspect, heading, pitch;
-      uniform vec4 crop;
       varying vec2 screen;
       void main() {
-        // The hero already has a sun and mountains. Only add moving light and mist.
-        if (crop.z > 0.) {
-          vec2 uv = crop.xy + (.5 + screen * vec2(.5,-.5)) * crop.zw;
-          vec2 sun = (uv - vec2(.746,.367)) * vec2(1.778,1.);
-          float glow = exp(-dot(sun,sun)*14.);
-          float mist = 0.;
-          if (glow > .01) {
-            vec3 ray = vec3(sun * vec2(.42,.9), 1.);
-            for (int i = 0; i < 5; i++) {
-              vec3 p = ray * (.55 + float(i)*.27);
-              p.xy += vec2(time*.010 - heading*.014, pitch*.008);
-              mist += smoothstep(.34,.8,texture(clouds,p).r)*.2;
-            }
+        vec2 p = screen * vec2(aspect, 1.) * .5 / max(1., aspect/1.8);
+        vec2 light = p - vec2(.26 + heading*.055, .27 - pitch*.033);
+        float mu = inversesqrt(1. + dot(light, light));
+        float mie = .19 / pow(1.81 - 1.8*mu, 1.5);
+        float phase = .75 * (1. + mu*mu);
+        float mist = 0.;
+        if (mu > .91) {
+          vec3 ray = vec3(light, 1.);
+          for (int i = 0; i < 5; i++) {
+            vec3 q = ray * (.39 + float(i)*.22);
+            q.xy += vec2(time*.014 - heading*.02, pitch*.012);
+            mist += smoothstep(.32, .82, texture(clouds,q).r) * .2;
           }
-          float bank = exp(-pow(abs(sun.y - .13)*12.,2.));
-          gl_FragColor = vec4(vec3(1.,.80,.65) * glow * mist * (.12 + .24*bank) * smoothstep(0.,1.,time), 1.);
-          return;
         }
-        vec3 ray = normalize(vec3(screen.x * .445 * aspect - heading * .13, screen.y * .445 - .10 - pitch*.045, -1.));
-        vec3 sun = normalize(vec3(.08, .069, -1.));
-        float mu = max(dot(ray, sun), 0.);
-        // Rayleigh and forward Mie scattering near the horizon.
-        float air = exp(-max(ray.y, 0.) * 7.4);
-        float phase = .75 * (1. + mu * mu);
-        float g = .87;
-        float mie = (1. - g*g) / pow(1. + g*g - 2.*g*mu, 1.5);
-        vec3 haze = vec3(.89,.46,.21);
-        vec3 color = mix(vec3(.016,.032,.061) * phase, haze, air);
-        color += vec3(1.,.53,.18) * mie * .011 * (.25 + air);
-        if (ray.y > .005) {
-          float light = 1.;
-          vec3 mist = vec3(0.);
-          // Integrate a shallow 3D cloud layer with eight samples per sky pixel.
-          for (int i = 0; i < 8; i++) {
-            vec3 p = ray * (3. + float(i) * 2.5);
-            vec3 uv = p * vec3(.021,.057,.02) + vec3(time*.0019,0.,0.);
-            float n = texture(clouds, uv).r * .7 + texture(clouds, uv*2.6).r * .3;
-            float layer = max(0., 1. - abs(p.y - 1.82) * .73);
-            float density = smoothstep(.39,.84,n) * layer * .49;
-            vec3 tint = mix(vec3(.094,.097,.115), vec3(1.,.67,.36), clamp(air + .13*mie - n*.43,0.,1.));
-            mist += tint * density * light;
-            light *= 1. - density;
-          }
-          color = color * light + mist;
-        }
-        color += vec3(1.,1.,.91) * smoothstep(.99986,.99995,mu);
-        gl_FragColor = vec4(color, 1.);
-        #include <colorspace_fragment>
+        float air = (phase*.12 + mie*.002) * mist * smoothstep(.91,.98,mu);
+        float sweep = (mod(time,6.) - 2.6) * .31;
+        float flare = exp(-abs(p.x - .35*p.y - sweep)*23.) * exp(-dot(p,p)*19.);
+        gl_FragColor = vec4(1., .77, .47, (air + .28*flare) * smoothstep(0.,.6,time));
       }`
   });
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
@@ -129,58 +105,53 @@ function sky(clouds, time, aspect, heading, pitch, crop) {
   return plane;
 }
 
-function traffic(time, crop) {
+function signals(uniforms) {
   const geometry = new THREE.BufferGeometry();
   const seeds = [];
-  // Each particle has six fading exposure samples along its motion on the GPU.
-  for (let i = 0; i < 320; i++) {
-    for (let j = 0; j < 6; j++) seeds.push(i / 320, Math.sin(i * 17.1), j / 6);
+  // Six exposure samples form a short tail along each particle's trajectory.
+  for (let i = 0; i < 240; i++) {
+    for (let j = 0; j < 6; j++) seeds.push(i, Math.sin(i * 17.1), j / 6);
   }
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(seeds, 3));
   const material = new THREE.ShaderMaterial({
-    uniforms: { time, crop }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `
-      uniform float time;
-      uniform vec4 crop;
+      uniform float time, heading, pitch, pixels;
       varying float intensity;
-      // Control points from the light trails in the original 2560 × 1440 artwork.
-      const vec2 road[15] = vec2[15](
-        vec2(.737,.586), vec2(.760,.594), vec2(.749,.608), vec2(.699,.627), vec2(.690,.645),
-        vec2(.724,.660), vec2(.793,.674), vec2(.821,.691), vec2(.810,.710), vec2(.760,.738),
-        vec2(.728,.774), vec2(.753,.815), vec2(.867,.866), vec2(.930,.924), vec2(.869,1.06)
-      );
-      vec2 onRoad(float t) {
-        int i = int(t);
-        float f = fract(t);
-        vec2 a = road[i], b = road[i+1];
-        vec2 s = .5*(b - road[max(0,i-1)]), e = .5*(road[i+2] - a);
-        return mix(a,b,smoothstep(0.,1.,f)) + f*(1.-f)*mix(s,-e,f);
-      }
       void main() {
-        float lane = position.y;
-        if (crop.z > 0.) {
-          float u = fract(position.x * 16. + (time - position.z*.22) * (.052 + lane*.008));
-          vec2 p = onRoad(u*12.35) + vec2(lane*.003, lane*.0018)*u;
-          vec2 screen = (p - crop.xy)/crop.zw;
-          gl_Position = vec4(screen * vec2(2.,-2.) + vec2(-1.,1.), 0., 1.);
-          gl_PointSize = 4. + u*u*10.;
-          intensity = (1. - position.z) * smoothstep(0.,.12,u) * (1. - smoothstep(.93,1.,u)) * smoothstep(0.,1.,time);
-          return;
+        float index = position.x, seed = position.y, tail = position.z;
+        vec3 p;
+        float radius;
+        if (index < 144.) {
+          float side = mod(index, 2.) * 2. - 1.;
+          float lane = (mod(floor(index*.5),9.) - 4.) * .037;
+          float t = time - tail*.13;
+          float cycle = mod(t,6.);
+          float u = fract(index*.137 + t*(.34 + seed*.065));
+          float burst = side < 0. ? 1.2 : 4.;
+          float power = exp(-pow(abs(cycle-burst)*1.42,2.));
+          float x = mix(1.14, 4.5, side < 0. ? 1.-u : u);
+          float z = clamp(x-1.53+.35*side*lane,0.,.75) + clamp(x-3.44,0.,.96);
+          p = vec3(side*x, -.205, side*z + lane);
+          radius = 5. + 5.*power;
+          intensity = (1.-tail) * (.16+.78*power) * smoothstep(.0,.09,u) * (1.-smoothstep(.88,1.,u));
+        } else {
+          // The nearer dust moves farther than the copper traces as the eye moves.
+          float age = fract(index*.234 + time*(.069+seed*.019));
+          p = vec3(3.5*seed + heading*.2, .19+age*1.2+pitch*.12, 2.55*cos(index*3.7));
+          radius = 2.5 + 1.5*seed;
+          intensity = tail == 0. ? sin(age*3.14159)*.7 : 0.;
         }
-        float d = 2. + 34. * fract(position.x + (time - position.z*.16) * (.055 + lane*.006));
-        float bend = sin(log(1. + d)*5.8 + .9) * (.65 + .064*d);
-        vec3 p = vec3(bend + lane*.23, .05 + .07*sin(position.x*84.), 7. - d);
         vec4 view = modelViewMatrix * vec4(p,1.);
         gl_Position = projectionMatrix * view;
-        gl_PointSize = clamp(74. / -view.z, 2., 20.);
-        intensity = (1. - position.z) * (1. - smoothstep(13.,36.,d));
+        gl_PointSize = clamp(radius * pixels / (-view.z * 90.), 1., 18.);
       }`,
     fragmentShader: `
       varying float intensity;
       void main() {
         float r = length(gl_PointCoord - .5);
-        float glow = (1. - smoothstep(.0,.5,r)) * .24 + (1. - smoothstep(.03,.21,r)) * .76;
-        gl_FragColor = vec4(1., .55, .12, intensity * glow);
+        float glow = (1. - smoothstep(.0,.5,r)) * .32 + (1. - smoothstep(.03,.21,r)) * .68;
+        gl_FragColor = vec4(1., .69, .28, intensity * glow);
       }`
   });
   const particles = new THREE.Points(geometry, material);
@@ -190,46 +161,50 @@ function traffic(time, crop) {
 
 export function start(stage, signal, fallback, pauseSlowScene, ready) {
   const canvas = document.createElement('canvas');
-  const context = canvas.getContext('webgl2', { powerPreference: 'low-power', antialias: false, alpha: false });
+  const context = canvas.getContext('webgl2', { powerPreference: 'low-power', antialias: false, alpha: true });
   if (!context) return fallback();
-  const renderer = new THREE.WebGLRenderer({ canvas, context });
+  const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true });
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(48, 1, .1, 80);
   const slider = document.getElementById('viewpoint');
   const fps = document.getElementById('fps');
   const hero = document.getElementById('bandung');
   const poster = stage.querySelector('img');
+  const ring = document.querySelector('.task circle');
+  const check = document.querySelector('.task path');
   const time = { value: 0 }, aspect = { value: 1 }, heading = { value: 0 };
-  const pitch = { value: 0 }, crop = { value: new Float32Array(4) };
-  const { clouds, rock } = textures();
+  const pitch = { value: 0 }, pixels = { value: 0 };
+  const uniforms = { time, aspect, heading, pitch, pixels };
+  const { clouds, grain } = textures();
   const resize = new ResizeObserver(() => size());
   let frame = 0, previous = 0, frames = 0, sample = 0;
   let visible = false, playing = false, slowSamples = 0;
-  let expanded = false, hills;
+  let expanded = false, chip;
   let targetX = 0, targetY = 0, panX = 0, panY = 0;
   signal.addEventListener('abort', () => {
     cancelAnimationFrame(frame);
     resize.disconnect();
     scene.children.forEach(object => {
       object.geometry?.dispose();
+      object.material?.map?.dispose();
       object.material?.dispose();
     });
-    rock.dispose();
+    grain.dispose();
     clouds.dispose();
     renderer.dispose();
     if (!context.isContextLost()) renderer.forceContextLoss();
     canvas.remove();
     stage.style.transform = '';
+    delete stage.dataset.step;
+    ring.style.strokeDashoffset = check.style.strokeDashoffset = '';
   }, { once: true });
   canvas.addEventListener('webglcontextlost', fallback, { signal });
-  renderer.debug.onShaderError = () => { throw new Error('Landscape shader failed'); };
-  scene.fog = new THREE.FogExp2(0xf5b980, .038);
-  const sunlight = new THREE.DirectionalLight(0xffca88, 3.6);
-  sunlight.position.set(4, 5, -12);
-  scene.add(sky(clouds, time, aspect, heading, pitch, crop), sunlight, new THREE.HemisphereLight(0xb6cce7, 0x402b24, 1.1));
+  renderer.debug.onShaderError = () => { throw new Error('Automation shader failed'); };
+  const key = new THREE.DirectionalLight(0xffe6cf, .65);
+  key.position.set(-3, 7, 2);
+  scene.add(atmosphere(clouds, uniforms), key, new THREE.HemisphereLight(0xfffaff, 0x7a808a, 3.35));
   ready(1);
-  const lights = traffic(time, crop);
-  scene.add(lights);
+  scene.add(signals(uniforms));
 
   function draw() {
     if (!visible || signal.aborted || document.hidden) return;
@@ -237,16 +212,22 @@ export function start(stage, signal, fallback, pauseSlowScene, ready) {
     const y = .10 * Math.sin(time.value * .38) - panY * .88;
     heading.value = x;
     pitch.value = y;
-    if (expanded) {
-      camera.position.set(x * 2.15, 3.12 + y * .42, 7);
-      camera.lookAt(0, 1.45 - y * .3, -9);
-    } else {
-      // Ease in from the still frame. The near road moves farther than the skyline.
+    const cycle = time.value % 6;
+    const step = cycle < 2 ? 'request' : cycle < 3.5 ? 'process' : 'task';
+    if (stage.dataset.step !== step) stage.dataset.step = step;
+    ring.style.strokeDashoffset = Math.max(0, .9 - cycle / 3.8);
+    check.style.strokeDashoffset = Math.min(1, Math.max(0, (3.9 - cycle) / .4));
+    const angle = yaw + (expanded ? x * .18 : 0);
+    const tilt = elevation + (expanded ? y * .12 : 0);
+    const radius = distance * Math.cos(tilt);
+    camera.position.set(radius * Math.sin(angle), distance * Math.sin(tilt), radius * Math.cos(angle));
+    camera.lookAt(0, 0, 0);
+    if (!expanded) {
       const t = Math.min(1, time.value / 1.25);
       const ease = t * t * (3 - 2 * t);
-      const zoom = 1 + .045 * ease;
-      const shear = x * aspect.value * .01 * ease;
-      stage.style.transform = `translate3d(${x * 1.7 * ease}%,${y * 1.8 * ease}%,0) matrix(${zoom},0,${shear},${zoom},0,0)`;
+      const zoom = 1 + .055 * ease;
+      const shear = x * aspect.value * .009 * ease;
+      stage.style.transform = `translate3d(${x * 2.1 * ease}%,${y * 1.8 * ease}%,0) matrix(${zoom},0,${shear},${zoom},0,0)`;
     }
     try {
       renderer.render(scene, camera);
@@ -301,32 +282,25 @@ export function start(stage, signal, fallback, pauseSlowScene, ready) {
     const w = Math.floor(width * scale), h = Math.floor(height * scale);
     if (!force && canvas.width === w && canvas.height === h && aspect.value === width / height) return;
     if (expanded) {
-      if (!hills) {
-        hills = terrain(rock);
-        scene.add(hills);
-      }
       stage.style.transform = '';
-      crop.value.fill(0);
-    } else {
-      // Invert object-fit: cover, including the mobile crop of the same source image.
-      const mobile = matchMedia('(max-width: 680px)').matches;
-      const [left, top, iw, ih] = mobile ? [1296, 64, 1200, 1320] : [0, 0, 2560, 1440];
-      const zoom = Math.max(width / iw, height / ih);
-      const [x, y] = getComputedStyle(poster).objectPosition.split(' ').map(parseFloat);
-      crop.value.set([
-        (left + (iw - width / zoom) * x / 100) / 2560,
-        (top + (ih - height / zoom) * y / 100) / 1440,
-        width / zoom / 2560, height / zoom / 1440
-      ]);
+      if (!chip && poster.naturalWidth) {
+        try {
+          chip = processor(poster, grain);
+          scene.add(chip);
+        } catch {
+          return fallback();
+        }
+      }
     }
-    if (hills) hills.visible = expanded;
-    // Use 20 of the 320 lights in the hero, each with six exposure samples.
-    lights.geometry.setDrawRange(0, expanded ? Infinity : 20 * 6);
+    if (chip) chip.visible = expanded;
     renderer.setSize(w, h, false);
+    pixels.value = h;
     camera.aspect = aspect.value = width / height;
+    camera.zoom = Math.max(1, camera.aspect / 1.8);
     camera.updateProjectionMatrix();
     draw();
   }
+  poster.addEventListener('load', () => { if (expanded && !chip) size(true); }, { signal });
   slider.addEventListener('input', () => { if (!playing) draw(); }, { signal });
   function resetPointer() { targetX = targetY = 0; }
   function follow(event) {
@@ -335,7 +309,6 @@ export function start(stage, signal, fallback, pauseSlowScene, ready) {
     targetX = 2 * (event.clientX - rect.left) / rect.width - 1;
     targetY = 2 * (event.clientY - rect.top) / rect.height - 1;
   }
-  // The hero receives hover over both the artwork and its links. Touch can scroll freely.
   for (const surface of [hero, stage]) {
     surface.addEventListener('pointermove', follow, { signal, passive: true });
     surface.addEventListener('pointerleave', resetPointer, { signal });

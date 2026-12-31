@@ -18,6 +18,12 @@ BOOKMARKS = {
     "blog/index.html": "featured-posts",
     "album/index.html": "album",
 }
+PROJECTS = {
+    "alice": "https://alice.texcoms.my.id/",
+    "kelheim": "https://texcoms.my.id/kelheim/",
+    "stng": "https://stng.texcoms.com/#/",
+    "texiq": "https://texiq.texcomsworldwide.com/",
+}
 
 # Older email templates use both paths. Keep them available independently.
 SIGNATURES = (
@@ -95,31 +101,45 @@ def check(root):
             required = {"top", "main", "moreBtn", "moreFallback", "themeToggle", "search", "site-links", "contact"}
             if url == "/about/":
                 required.update({"experience", "operations"})
+            if url in {"/", "/about/"}:
+                years = [s for s in doc.tags["svg"] if s.get("class") == "year"]
+                if len(years) != 3 or any(s.get("aria-hidden") != "true" for s in years):
+                    problems.append(f"{url}: expected three decorative SVG years")
             if url in {"/", "/album/"}:
                 required.add("viewer")
                 expected = 4 if url == "/" else 6
-                if sum("data-title" in tag for tag in doc.tags["a"]) != expected:
-                    problems.append(f"{url}: expected {expected} illustration previews")
+                previews = {a.get("href"): a["data-title"] for a in doc.tags["a"] if "data-title" in a}
+                if len(previews) != expected:
+                    problems.append(f"{url}: expected {expected} image previews")
+                for name, dest in PROJECTS.items():
+                    label = "Public data" if name == "texiq" else "Demo data"
+                    if not previews.get(f"/assets/{name}-shot.webp", "").endswith(label):
+                        problems.append(f"{url}: check the {name} screenshot and source label")
+                    if url == "/" and dest not in doc.links:
+                        problems.append(f"{url}: missing project link {dest}")
             if url == "/":
                 order = ["bandung", "landscape", "projects", "services", "workflow", "feedback", "posts-title", "career"]
-                required.update(order + ["alice", "kelheim", "stng", "texiq", "landscape-slot",
-                                         "landscape-view", "viewpoint", "motion", "explore"])
+                required.update(PROJECTS)
+                required.update(order + ["landscape-slot", "landscape-view", "viewpoint", "motion",
+                                         "explore", "flow-board", "ai-automation-flow-svg", "flow-motion"])
+                if [tag.get("data-flow") for tag in doc.tags["details"]] != ["automate", "build", "operate"]:
+                    problems.append("/: missing workflow examples")
                 if [item for item in doc.ids if item in order] != order:
                     problems.append("/: portfolio sections missing or out of order")
                 if not any(tag.get("id") == "bandung" and "hero" in tag.get("class", "").split()
                            for tag in doc.tags["header"]):
-                    problems.append("/: missing Bandung hero")
+                    problems.append("/: missing hero or legacy bookmark")
                 if not any(link.get("href") == "#projects" for link in doc.tags["a"]):
                     problems.append("/: missing shortcut to #projects")
                 if not any(tag.get("id") == "landscape" and tag.get("data-module") for tag in doc.tags["div"]):
-                    problems.append("/: missing inline landscape module")
-                if not any("bandung-" in img.get("src", "") and img.get("fetchpriority") == "high"
+                    problems.append("/: missing inline animation module")
+                if not any("automation-" in img.get("src", "") and img.get("fetchpriority") == "high"
                            for img in doc.tags["img"]):
-                    problems.append("/: missing landscape fallback")
+                    problems.append("/: missing AI simulation fallback")
             if required.difference(doc.ids):
                 problems.append(f"{url}: missing {sorted(required.difference(doc.ids))}")
             if any("three-r" in s.get("src", "") or "landscape.js" in s.get("src", "") for s in doc.tags["script"]):
-                problems.append(f"{url}: defer landscape scripts until the scene is visible")
+                problems.append(f"{url}: defer 3D scripts until the scene is visible")
         for img in doc.tags["img"]:
             if "alt" not in img or (url in PAGES and not (img.get("width") and img.get("height"))):
                 problems.append(f"{url}: check image alt text and dimensions")

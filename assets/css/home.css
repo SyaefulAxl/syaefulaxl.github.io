@@ -14,16 +14,67 @@
 }
 .scenery, .hero::after { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .scenery { overflow: clip; }
-.scenery #landscape, .scenery .stage { height: 100%; }
+.scenery #landscape {
+  position: absolute;
+  left: calc(50% + min(21vw, 18rem));
+  width: min(80vw, 85rem);
+  translate: -50% 0;
+  mask-image: linear-gradient(90deg, transparent, black 24%, black 90%, transparent);
+}
+.scenery #landscape, .scenery .simulation, .stage { height: 100%; }
 .scenery .hud { display: none; }
-.stage { position: relative; isolation: isolate; }
+.simulation { position: relative; isolation: isolate; overflow: clip; container: scene / size; }
+.stage { position: relative; }
 .stage img, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stage img { object-fit: cover; object-position: 68% 48%; }
-.scenery canvas { mix-blend-mode: screen; }
+.stage img { object-fit: cover; }
+.signal {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: max-content;
+  max-width: 52%;
+  padding: .75rem 1rem;
+  font-size: clamp(.875rem, 1.1vw, 1rem);
+  font-weight: 500;
+  line-height: 1.4;
+  background: rgb(14 18 23 / 88%);
+  border: 1px solid #66635f;
+  border-radius: .875rem;
+  color: #fffcf5;
+  backdrop-filter: blur(12px);
+}
+.signal small { display: block; margin-bottom: .125rem; color: #c9ced2; font-size: .8em; }
+.signal .icon { color: #ffcb79; width: 1.5em; height: 1.5em; }
+.request { left: 40%; top: 24%; translate: -50% -50%; }
+.task { right: 34%; bottom: 21%; translate: 50% 50%; }
+.task .icon { color: #90e7bd; stroke-dasharray: 1; }
+.task-copy { display: grid; }
+.task-copy > span { grid-area: 1 / 1; visibility: hidden; }
+.stage[data-step="request"] ~ .task .received,
+.stage[data-step="process"] ~ .task .reading,
+.stage:is(:not([data-step]), [data-step="task"]) ~ .task .created { visibility: visible; }
+.stage[data-step="request"] ~ .request { border-color: #ffca76; }
+.stage[data-step="task"] ~ .task { border-color: #90e7bd; }
+.stage[data-step]:not([data-step="task"]) ~ .task .icon { color: #ffcb79; }
+@container scene (width < 56rem) {
+  .request { left: 45%; }
+  .task { right: 39%; }
+}
+@container scene (width < 33rem) or (height < 26rem) {
+  .signal { padding: .45rem .65rem; gap: .5rem; font-size: .8rem; max-width: 86%; border-radius: .65rem; }
+  .signal small { display: none; }
+  .request { left: 6%; top: 10%; translate: 0; }
+  .task { right: 6%; bottom: 10%; translate: 0; }
+}
+@container scene (width < 16rem) or (height < 11rem) {
+  .signal { display: none; }
+}
 .hero::after {
   content: "";
-  background: linear-gradient(90deg, #0b0f1380 12%, #0b0f1366 37%, transparent 62%),
-              linear-gradient(0deg, #0b0f13 0%, transparent 19%);
+  background: linear-gradient(90deg, #0b0f1380 12%, #0b0f1366 37%, transparent 51%),
+              linear-gradient(0deg, #0b0f13, transparent 16%);
 }
 .hero .wrap {
   display: grid;
@@ -56,7 +107,8 @@
 }
 #motion, #explore { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 2rem; }
 #motion { gap: .375rem; min-width: 5.75rem; padding-inline: .75rem; }
-#motion:not([data-paused]) svg:last-of-type, #motion[data-paused] svg:first-of-type { display: none; }
+:is(#motion, #flow-motion):not([data-paused]) svg:last-of-type,
+:is(#motion, #flow-motion)[data-paused] svg:first-of-type { display: none; }
 #explore { width: 44px; }
 #explore::after { top: auto; bottom: 100%; background: #141a20; }
 .scene-tools button:is(:focus-visible, :hover) { color: var(--accent); }
@@ -91,11 +143,12 @@
 .project .preview { margin-block: 1.25rem; height: min(23vw, 19.5rem); }
 .project .preview img { object-position: top center; }
 .project p { max-width: 54ch; margin-bottom: 1rem; }
+.project p a { display: inline-block; }
 .project-action { margin-top: auto; }
 .project-action > span { font-size: .8125rem; }
 .repo { margin-top: 1rem; }
 
-#services, .journey { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: clamp(2rem, 8vw, 8rem); }
+#services { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: clamp(2rem, 8vw, 8rem); }
 .workflow { margin-top: 1.75rem; text-align: center; }
 .flow-board {
   padding: 1.25rem .75rem;
@@ -104,9 +157,23 @@
   border: 1px solid #383734;
 }
 .flow-board svg { width: 100%; }
-.flow-labels { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); color: #e3ded5; font-size: .825rem; }
-.flow-labels strong { color: #ffca5f; }
-.workflow figcaption { font-size: .9rem; margin-top: .75rem; color: var(--secondary); }
+.flow-labels { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); color: #f1ede5; font-size: .875rem; }
+.flow-labels span:nth-child(2) { color: #ffcb79; }
+.workflow figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: .5rem;
+  text-align: left;
+  font-size: .9rem;
+  color: var(--muted);
+}
+#flow-motion { display: flex; gap: .25rem; align-items: center; min-height: 44px; min-width: 5rem; justify-content: center; color: var(--accent); }
+#flow-motion:hover { text-decoration: underline; }
+#services:not(:has([data-flow="build"][open])) .flow-build,
+#services:not(:has([data-flow="operate"][open])) .flow-operate,
+#services:has([data-flow]:not([data-flow="automate"])[open]) .flow-automate { display: none; }
 .services { align-self: start; }
 .services details { border-bottom: 1px solid var(--line); }
 .services summary {
@@ -120,6 +187,7 @@
   padding-block: 1.25rem;
 }
 .services summary::-webkit-details-marker { display: none; }
+.services summary:focus-visible { outline-offset: 0; }
 .services summary:hover { color: var(--accent); }
 .services summary::after { content: "+"; color: var(--accent); font-weight: 400; }
 .services [open] summary::after { content: "−"; }
@@ -140,19 +208,17 @@
 .feedback blockquote::after { content: "”"; color: var(--accent); }
 .feedback figcaption { margin-top: 1.25rem; font-size: .95rem; color: var(--muted); }
 .section-heading + .post-list { margin-top: 2rem; }
-.journey { align-items: start; }
-.journey .text-link { margin-top: 1rem; }
-.journey .timeline { grid-template-columns: minmax(0,1fr); margin: 0; }
 
 #landscape-view { width: min(72rem, 100% - 1.5rem); padding: .5rem 1rem; }
 #landscape-title { font-size: 1.25rem; letter-spacing: -.03em; }
-#landscape-view .stage {
+#landscape-view .simulation {
   background: #0b0f13 center / cover;
   height: clamp(11rem, min(52vw, 100dvh - 13rem), 38rem);
   margin-block: .5rem;
   border-radius: .75rem;
   overflow: hidden;
 }
+#landscape-view .stage { mask-image: radial-gradient(ellipse, black 48%, rgb(0 0 0 / 30%)); }
 .hud { color: var(--muted); font-size: .9rem; }
 #checklist, #controls, #controls label { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; min-height: 56px; }
 #checklist { padding: 0; list-style: none; }
@@ -165,19 +231,14 @@
 #fps { font-variant-numeric: tabular-nums; }
 #unavailable, #slow { padding-block: .75rem; }
 @media (max-width: 680px) {
-  #landscape-view .stage { height: clamp(13rem, min(105vw, 100dvh - 16rem), 28rem); }
+  #landscape-view .simulation { height: clamp(13rem, min(105vw, 100dvh - 16rem), 28rem); }
   #fps { display: none; }
   #controls label { gap: 0 .5rem; }
 }
 @media (max-height: 480px) {
-  #landscape-view .stage { height: max(6rem, 100dvh - 11rem); }
+  #landscape-view .simulation { height: max(6rem, 100dvh - 11rem); }
 }
 
-@media (min-width: 961px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
-  .journey > div, .journey li { position: sticky; top: calc(var(--bar) + 2rem); }
-  .journey li:nth-child(2) { top: calc(var(--bar) + 6rem); }
-  .journey li:nth-child(3) { top: calc(var(--bar) + 10rem); }
-}
 @media (min-width: 961px) and (max-height: 780px) {
   .hero .wrap { min-height: min(80vh, 38rem); }
   .intro { padding-block: 4.5vh; }
@@ -187,31 +248,50 @@
   .intro h1 { animation-delay: 50ms; }
   .intro .lead { animation-delay: 100ms; }
   .intro .actions { animation-delay: 150ms; }
+  .workflow.running .flow-lines { animation: flow 1.2s linear infinite; }
+  .workflow.running .packet { animation: route 5s var(--ease) infinite; }
+  .workflow.running .from { animation: receive 5s ease infinite; }
+  .workflow.running .through { animation: process 5s ease infinite; transform-origin: 240px 66px; }
+  .workflow.running .to { animation: deliver 5s ease infinite; }
+  .workflow.running .done { stroke-dasharray: 1; animation: complete 5s ease infinite; }
+  .workflow:has([data-paused]) .flow-board * { animation-play-state: paused; }
+  @keyframes flow { to { stroke-dashoffset: -24; } }
+  @keyframes route {
+    0%, 12% { transform: translateX(0); }
+    32%, 48% { transform: translateX(124px); }
+    70%, 100% { transform: translateX(264px); }
+  }
+  @keyframes receive { 0%, 18% { stroke: #ffbf55; } 30%, 100% { stroke: #756953; } }
+  @keyframes process { 30%, 44% { transform: scale(1.07); fill: #463723; } }
+  @keyframes deliver { 65%, 91% { stroke: #90e7bd; } }
+  @keyframes complete { 0%, 62% { stroke-dashoffset: 1; } 76%, 100% { stroke-dashoffset: 0; } }
   @supports (animation-timeline: view()) {
     .scenery { animation: parallax linear both; animation-timeline: scroll(root); animation-range: 0 800px; }
-    .marquee div, .flow-lines { animation: move linear both; animation-timeline: view(); }
-    .flow-lines { animation-name: flow; }
+    .marquee div { animation: move linear both; animation-timeline: view(); }
     @keyframes parallax { to { transform: translateY(48px); } }
     @keyframes move { to { transform: translateX(-27%); } }
-    @keyframes flow { to { stroke-dashoffset: -80; } }
   }
 }
 @media (max-width: 960px) {
   .project, .project:is(:nth-child(4n+2), :nth-child(4n+3)) { grid-column: span 6; }
-  #services, .journey { gap: 2rem; }
+  #services { gap: 2rem; }
 }
 @container page (42.5em < width <= 60em) {
-  .intro { max-width: 54%; }
-  .hero::after { background: linear-gradient(90deg, #0b0f13da, #0b0f13a6 45%, transparent 73%), linear-gradient(0deg, #0b0f13, transparent 20%); }
+  .intro { max-width: 50%; }
+  .scenery #landscape { left: 75%; top: 50%; translate: -50% -50%; height: min(100%, 69vw); }
+  .scenery .request { left: 50%; }
+  .scenery .task { right: 43%; }
+  .hero::after { background: linear-gradient(90deg, #0b0f13da, #0b0f13a6 45%, transparent 56%), linear-gradient(0deg, #0b0f13, transparent 16%); }
 }
 @media (max-width: 760px) {
-  .projects, #services, .journey { grid-template-columns: minmax(0,1fr); }
+  .projects, #services { grid-template-columns: minmax(0,1fr); }
   .projects > .project:nth-child(n) { grid-column: auto; }
   .project .preview { height: auto; aspect-ratio: 16/9; }
   .project-title h3 { font-size: 1.45rem; }
 }
 @container page (width <= 42.5em) {
-  .hero .wrap { min-height: 0; padding-bottom: 1rem; }
+  .hero { --demo: clamp(9rem, 50vw, 15rem); }
+  .hero .wrap { grid-template-rows: auto var(--demo) auto; min-height: 0; padding-bottom: 1rem; }
   .intro { padding-block: 2.25rem 0; max-width: 32rem; }
   .hero h1 { font-size: clamp(min(3.75rem, 32vw), 17vw, 5.5rem); margin-block: 1rem; }
   .availability { font-size: .86rem; gap: .5rem; }
@@ -220,14 +300,22 @@
   .hero .actions { margin-top: 1.5rem; }
   .hero .btn { gap: .5rem; background-color: #141a20; }
   .hero .btn.primary { background-color: #ffbe55; }
-  .scenery { top: auto; height: clamp(19rem, 80vw, 25rem); }
-  .scenery img { object-position: 50% 24%; }
-  .hero::after {
-    top: auto;
-    height: clamp(19rem, 80vw, 25rem);
-    background: linear-gradient(#0b0f13 0%, #0b0f13db 15%, transparent 40%, transparent 67%, #0b0f13 100%);
+  .scenery {
+    position: relative;
+    margin-inline: calc(-1 * var(--gutter));
+    height: calc(var(--demo) + 88px + 2rem);
+    animation: none;
   }
-  .horizon { margin-top: clamp(9rem, 42vw, 14rem); }
+  .scenery #landscape {
+    inset: 0;
+    translate: none;
+    width: 100%;
+    mask-image: linear-gradient(transparent, black 21%, black 79%, transparent);
+  }
+  .scenery .signal { font-size: .75rem; padding: .375rem .625rem; }
+  .scenery .request { top: calc(44px + 1.5rem); left: 7%; translate: none; }
+  .scenery .task { bottom: calc(44px + 1.5rem); right: 7%; translate: none; }
+  .hero::after { background: linear-gradient(0deg, #0b0f13, #0b0f1399 44px, transparent 64px); }
   .horizon > * { font-size: .8rem; gap: .375rem; }
   .section-heading h2 { font-size: clamp(1.7rem, 6vw, 2rem); }
   .projects { margin-top: 1.25rem; }
@@ -238,28 +326,30 @@
   .project-title, .project-action { flex-direction: column; align-items: flex-start; }
 }
 @container page (width < 46em) {
-  #services, .journey, .projects { grid-template-columns: minmax(0, 1fr); }
+  #services, .projects { grid-template-columns: minmax(0, 1fr); }
   .projects > .project:nth-child(n) { grid-column: auto; }
   .project .preview { height: auto; aspect-ratio: 16/9; }
-  .journey > div, .journey li { position: static; }
 }
 @container page (width < 29em) {
-  .flow-labels { display: none; }
+  .flow-labels { font-size: .75rem; }
   .section-heading { column-gap: .5rem; }
   .section-heading .text-link { font-size: .875rem; }
+}
+@container page (width < 20em) {
+  .flow-labels { display: none; }
+  .workflow figcaption { flex-wrap: wrap; }
 }
 @container page (width < 22em) {
   .availability img, .horizon > span svg { display: none; }
   .availability, .horizon > * { font-size: .775rem; }
   .hero .btn { padding-inline: .6rem; }
+  .hero .lead { font-size: 1rem; line-height: 1.45; }
   .hero .icon { width: 1rem; }
   .horizon { align-items: end; }
 }
-@container page (width < 20em) {
-  .hero::after { background: linear-gradient(#0b0f13, #0b0f13db 15%, transparent 40%, transparent 54%, #0b0f13cc 76%, #0b0f13); }
-}
 @media (max-width: 360px) and (max-height: 600px) {
-  .intro { padding-top: 1.5rem; }
-  .hero h1 { margin-block: .75rem; }
+  .hero { --demo: 9.75rem; }
+  .intro { padding-top: 1rem; }
+  .hero h1 { margin-block: .5rem; font-size: min(3.5rem, 32vw); }
   .hero .actions { margin-top: 1rem; }
 }

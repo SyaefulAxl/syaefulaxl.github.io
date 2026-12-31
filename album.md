@@ -1,15 +1,15 @@
 ---
 layout: default
 title: Album — Syaeful Aziz Zulkifli
-description: Browse interface concepts for ALICE, Kelheim, STNG and TexIQ alongside illustrations from my catalog and career stories.
+description: Explore screenshots of ALICE, Kelheim, STNG and TexIQ, plus illustrations from my catalog and career stories.
 permalink: /album/
-cover: hero
-cover_alt: Messages, workflow nodes and charts linked to a dashboard.
+cover: alice
+cover_alt: ALICE’s WhatsApp inbox with a sample sales conversation.
 ---
 <header class="page-intro">
   <p class="eyebrow">Album</p>
-  <h1 id="album">Work in <span class="accent">illustrations</span></h1>
-  <p class="lead">These interface concepts use sample data. Enlarge an image or follow its caption to the project or story.</p>
+  <h1 id="album">Work in <span class="accent">pictures</span></h1>
+  <p class="lead">ALICE, Kelheim and STNG show demo data. TexIQ shows a snapshot of public market data. Select an image to enlarge it.</p>
 </header>
 <div class="gallery">
   {% assign album_sizes = '(max-width: 620px) 94vw, (max-width: 960px) 45vw, 392px' %}
@@ -20,7 +20,7 @@ cover_alt: Messages, workflow nodes and charts linked to a dashboard.
       {% include preview.html name=project.id art=project sizes=album_sizes loading=load %}
       <figcaption>
         <a href="{{ '/' | relative_url }}#{{ project.id }}" tabindex="0">{{ project.name }} {% include icon.html name="next" %}</a>
-        {{ project.field }}
+        {{ project.field }} · {{ project.source }}
       </figcaption>
     </figure>
   {% endfor %}

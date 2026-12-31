@@ -285,8 +285,36 @@ main { padding-block: var(--space); }
 }
 .cards > * { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .cards h3 { margin-bottom: .65rem; }
-.timeline li { padding: clamp(1.2rem, 2.3vw, 1.65rem); }
-.timeline .eyebrow { font-variant-numeric: tabular-nums; }
+.yearcard {
+  --pad: clamp(1.25rem, 2vw, 1.75rem);
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--pad) var(--pad);
+}
+.yearcard .strip {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  min-height: 2.75rem;
+  margin: 0 calc(-1 * var(--pad)) var(--pad);
+  padding: .5rem var(--pad);
+  border-bottom: 1px solid var(--line);
+  font-size: .875rem;
+  color: var(--muted);
+}
+.yearcard .strip::before { content: ""; flex: none; height: .75em; width: .5em; border-inline: 2px solid var(--accent); transform: skewX(-24deg); }
+.yearcard p { margin-bottom: 1.75rem; }
+.year {
+  width: 100%;
+  height: auto;
+  margin-top: auto;
+  fill: var(--raised);
+  fill-rule: evenodd;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.yearcard:last-child .year { fill: var(--accent); }
 .operations p { max-width: 46rem; margin: 1rem 0 .65rem; font-size: 1.1rem; }
 .gallery { row-gap: 2.5rem; }
 .gallery .preview { aspect-ratio: 16/10; }
@@ -459,6 +487,10 @@ dialog::backdrop { background: rgb(5 9 13 / 78%); }
 @media (max-width: 740px) {
   .cards { grid-template-columns: minmax(0, 1fr); }
 }
+@container page (width < 48em) {
+  .timeline { grid-template-columns: minmax(0, 1fr); }
+  .year { max-width: 22rem; }
+}
 @media (max-width: 650px) {
   .post-item { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-block: 1.35rem; }
   .post { font-size: 1.05rem; }
@@ -533,6 +565,16 @@ dialog::backdrop { background: rgb(5 9 13 / 78%); }
   .text-link .icon { transition: transform .2s var(--ease); }
   .text-link:hover .icon { transform: translateX(3px); }
   .icon-btn:active { transform: scale(.95); }
+  @media (min-height: 35em) {
+    @container page (22em <= width < 48em) {
+      .yearcard {
+        position: sticky;
+        top: calc(min(var(--bar) + .75rem, 100dvh - 29rem) + var(--offset, 0rem));
+      }
+      .yearcard:nth-child(2) { --offset: 2.75rem; }
+      .yearcard:nth-child(3) { --offset: 5.5rem; }
+    }
+  }
   .mega:not([hidden]) { animation: fade-in .16s var(--ease); }
   dialog[open], .toast:not(:empty) { animation: enter .2s var(--ease); }
   .preview.loading, .slide.loading { animation: shimmer 1.2s linear 3; }
@@ -547,8 +589,18 @@ dialog::backdrop { background: rgb(5 9 13 / 78%); }
     }
     .project:nth-child(even), .gallery figure:nth-child(3n+2) { animation-range-end: entry 30%; }
     .gallery figure:nth-child(3n) { animation-range-end: entry 37%; }
-    :is(.project, .post-item, .gallery figure):is(:focus-within, :target) { animation: none; }
+    /* A pointer press must not move the link before release. */
+    :is(.project, .post-item, .gallery figure):is(:has(:focus-visible), :target) { animation: none; }
     @keyframes reveal { from { transform: translateY(20px); } }
+    .year {
+      stroke-dasharray: 490;
+      animation: trace-year linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+    .yearcard:nth-child(2) .year { animation-range-end: cover 32%; }
+    .yearcard:nth-child(3) .year { animation-range-end: cover 38%; }
+    @keyframes trace-year { from { stroke-dashoffset: 490; } }
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

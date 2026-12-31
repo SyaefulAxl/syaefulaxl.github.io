@@ -1,53 +1,67 @@
 <figure class="workflow" id="workflow" tabindex="-1">
-  <div class="flow-board">
-    <svg id="ai-automation-flow-svg" viewBox="0 0 760 236" fill="none" role="img" aria-label="A workflow routes chat messages to an AI agent. The results go into a database and a sales dashboard.">
-      <g stroke="#ffbf4a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="7 9" class="flow-lines">
-        <path d="M124 118C178 118 162 60 205 60M124 118C178 118 162 176 205 176"/>
-        <path d="M257 118H322M438 118H492M563 118H613"/>
+  <div class="flow-board" id="flow-board">
+    <svg id="ai-automation-flow-svg" viewBox="0 0 480 132" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M116 66H196M284 66H364" stroke="#50493e"/>
+      <path class="flow-lines" d="M116 66H196M284 66H364" stroke="#ffbf55" stroke-dasharray="3 9"/>
+      <circle class="packet" cx="116" cy="66" r="5" fill="#ffd88b"/>
+      <g stroke="#756953" fill="#1a1f25">
+        <rect class="from" x="42" y="28" width="76" height="76" rx="16"/>
+        <rect class="through" x="196" y="22" width="88" height="88" rx="20" stroke="#ffbf55"/>
+        <rect class="to" x="362" y="28" width="76" height="76" rx="16"/>
       </g>
-      <g fill="#ffbf4a">
-        <circle cx="286" cy="118" r="4"/><circle cx="464" cy="118" r="4"/><circle cx="589" cy="118" r="4"/>
+      <g class="flow-automate">
+        <g stroke="#f1ede5">
+          <path d="M62 44h27q6 0 6 6v12q0 6-6 6H72l-8 7v-7h-2q-5 0-5-6V50q0-6 5-6Z"/>
+          <path d="M66 54h20m-20 6h12"/>
+          <path d="M80 64h20q5 0 5 5v10q0 5-5 5h-2v7l-8-7H80q-6 0-6-5V69q0-5 6-5Z" fill="#433526" stroke="#ffbf55"/>
+        </g>
+        <g stroke="#ffbf55">
+          <rect x="214" y="40" width="52" height="52" rx="7"/>
+          <path d="M228 40v-5m12 5v-5m12 5v-5m-24 62v-5m12 5v-5m12 5v-5m-43-38h5m-5 12h5m-5 12h5m52-24h5m-5 12h5m-5 12h5"/>
+          <path d="m224 77 9-23h2l9 23m-17-7h14m12-16v23" stroke-width="4"/>
+        </g>
+        <g stroke="#f1ede5">
+          <rect x="382" y="45" width="36" height="44" rx="5"/>
+          <rect x="392" y="41" width="16" height="8" rx="3" fill="#1a1f25"/>
+          <path d="M390 59h19m-19 8h10m-10 8h7"/>
+        </g>
+        <circle cx="413" cy="80" r="13" fill="#243932" stroke="#90e7bd"/>
+        <path class="done" d="m407 80 4 4 8-9" pathLength="1" stroke="#90e7bd"/>
       </g>
-      <g stroke-width="2">
-        <rect x="12" y="39" width="110" height="42" rx="10" fill="#232323" stroke="#575145"/>
-        <path d="M27 55H84M27 66H103" stroke="#d0cac0" stroke-width="5"/>
-        <rect x="26" y="96" width="108" height="44" rx="10" fill="#362305" stroke="#f5b544"/>
-        <path d="M40 112H106M40 124H88" stroke="#f5b544" stroke-width="5"/>
-        <rect x="12" y="155" width="102" height="38" rx="10" fill="#232323" stroke="#575145"/>
-        <path d="M27 174H91" stroke="#b4aa9e" stroke-width="5"/>
+      <g class="flow-build">
+        <g stroke="#f1ede5">
+          <rect x="58" y="45" width="44" height="42" rx="5"/>
+          <path d="M58 55h44M65 64h29M65 72h17"/>
+          <path d="M89 78h6" stroke="#ffbf55" stroke-width="4"/>
+        </g>
+        <path d="m226 54-12 12 12 12m28-24 12 12-12 12m-9-30-10 36" stroke="#ffbf55" stroke-width="4"/>
+        <g stroke="#f1ede5">
+          <ellipse cx="400" cy="50" rx="20" ry="8"/>
+          <path d="M380 50v32c0 11 40 11 40 0V50M380 66c0 11 40 11 40 0"/>
+        </g>
+        <path class="done" d="M388 63h4m-4 16h4" pathLength="1" stroke="#90e7bd"/>
       </g>
-      <g stroke-width="2" stroke="#79684b" fill="#1d1c1a">
-        <path d="M228 60V176"/>
-        <circle cx="228" cy="60" r="21"/>
-        <path d="M230 48 220 62H227L225 72 236 57H229Z" fill="#f5b544" stroke="none"/>
-        <circle cx="228" cy="118" r="28" stroke="#f5b544"/>
-        <path d="M228 104 242 118 228 132 214 118Z" stroke="#f4f1ea"/>
-        <circle cx="228" cy="176" r="21"/>
-        <path d="M219 175 226 182 238 169" stroke="#6ee7b7" stroke-width="3"/>
+      <g class="flow-operate">
+        <path d="M76 46q4-7 8 0l20 35q3 6-4 6H60q-7 0-4-6Z" stroke="#f1ede5"/>
+        <path d="M80 58v10m0 9v.1" stroke="#ffbf55" stroke-width="4"/>
+        <g stroke="#ffbf55">
+          <path d="M216 48h48m-48 18h48m-48 18h48"/>
+          <g fill="#1a1f25"><circle cx="231" cy="48" r="5"/><circle cx="251" cy="66" r="5"/><circle cx="237" cy="84" r="5"/></g>
+        </g>
+        <path d="M376 81V46M376 85h48" stroke="#f1ede5"/>
+        <path class="done" d="M378 68h10l6-10 6 16 8-26 6 20h9" pathLength="1" stroke="#90e7bd"/>
       </g>
-      <g stroke="#f5b544" stroke-width="2">
-        <circle cx="380" cy="118" r="74" opacity=".24"/>
-        <rect x="324" y="62" width="112" height="112" rx="22" fill="#181612"/>
-        <path d="M380 78 415 98V138L380 158 345 138V98Z" fill="#332306"/>
-        <circle cx="380" cy="118" r="11" fill="#f5b544"/>
-      </g>
-      <g stroke-width="2" stroke="#79684b">
-        <path d="M493 83V153C493 169 565 169 565 153V83" fill="#222"/>
-        <path d="M493 108C493 124 565 124 565 108M493 132C493 148 565 148 565 132"/>
-        <ellipse cx="529" cy="83" rx="36" ry="12" fill="#161616" stroke="#f5b544"/>
-        <circle cx="508" cy="126" r="3" fill="#f5b544" stroke="none"/>
-        <circle cx="508" cy="150" r="3" fill="#6ee7b7" stroke="none"/>
-      </g>
-      <rect x="614" y="45" width="132" height="146" rx="14" fill="#151515" stroke="#655c4e" stroke-width="2"/>
-      <path d="M630 65H673M630 77H708" stroke="#e8e5dc" stroke-width="5"/>
-      <circle cx="726" cy="65" r="4" fill="#6ee7b7"/>
-      <path d="M630 94H731" stroke="#413b33" stroke-width="2"/>
-      <path d="M638 175V140M659 175V128M701 175V134" stroke="#66583e" stroke-width="14"/>
-      <path d="M680 175V117M722 175V106" stroke="#f5b544" stroke-width="14"/>
     </svg>
-    <div class="flow-labels" aria-hidden="true">
-      <span>Chat</span><span>Workflow</span><strong>AI agent</strong><span>Database</span><span>Dashboard</span>
-    </div>
+    <div class="flow-labels flow-automate"><span>WhatsApp</span><span>AI agent</span><span>Sales task</span></div>
+    <div class="flow-labels flow-build"><span>CRM form</span><span>API</span><span>Database</span></div>
+    <div class="flow-labels flow-operate"><span>Alert</span><span>Repair</span><span>Online</span></div>
   </div>
-  <figcaption>From chat to sales dashboard</figcaption>
+  <figcaption>
+    <span class="flow-automate">Sales gets a task to quote two pumps.</span>
+    <span class="flow-build">The CRM saves the request as a lead.</span>
+    <span class="flow-operate">I fix the issue and check the service.</span>
+    <button type="button" id="flow-motion" aria-controls="flow-board" aria-label="Pause workflow animation" hidden>
+      {% include icon.html name="pause" %}{% include icon.html name="play" %}<span>Pause</span>
+    </button>
+  </figcaption>
 </figure>

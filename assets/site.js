@@ -173,7 +173,7 @@
         if (image.parentNode !== slide) return;
         slide.classList.remove('loading');
         if (image.src === link.href) image.src = preview.currentSrc || preview.src;
-        else slide.textContent = 'This illustration could not be loaded.';
+        else slide.textContent = 'This image could not be loaded.';
       };
       slide.replaceChildren(image);
       image.src = link.href;
@@ -237,9 +237,11 @@
     const unavailable = document.getElementById('unavailable');
     const slow = document.getElementById('slow');
     const stage = landscape.querySelector('.stage');
+    const workflow = document.getElementById('workflow');
+    const flowMotion = document.getElementById('flow-motion');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let session, render, playScene;
-    let visible = false, suspended = false;
+    let visible = false, flowVisible = false, suspended = false;
     let retry = 0;
 
     function wantsScene() {
@@ -298,7 +300,10 @@
     updateMotion = () => {
       const active = !suspended && !document.hidden;
       const scene = wantsScene();
-      const onScreen = active && (view.open || (visible && !document.querySelector('dialog[open]')));
+      const pageActive = active && !document.querySelector('dialog[open]');
+      const onScreen = (active && view.open) || (pageActive && visible);
+      flowMotion.hidden = reduced.matches || !!navigator.connection?.saveData;
+      workflow.classList.toggle('running', pageActive && flowVisible && !flowMotion.hidden);
       const action = !unavailable.hidden ? 'Retry' : scene ? 'Pause' : 'Play';
       motion.querySelector('span').textContent = action;
       motion.setAttribute('aria-label', `${action} animation`);
@@ -309,12 +314,26 @@
       } else if (session) dispose();
     };
 
+    flowMotion.addEventListener('click', () => {
+      const action = flowMotion.toggleAttribute('data-paused') ? 'Play' : 'Pause';
+      flowMotion.querySelector('span').textContent = action;
+      flowMotion.setAttribute('aria-label', `${action} workflow animation`);
+    });
+    document.querySelector('.services').addEventListener('toggle', event => {
+      if (event.target.open) {
+        for (const animation of workflow.getAnimations({ subtree: true })) animation.currentTime = 0;
+      }
+    }, true);
     const observer = new IntersectionObserver(entries => {
-      visible = entries[entries.length - 1].isIntersecting;
+      for (const entry of entries) {
+        if (entry.target === slot) visible = entry.isIntersecting;
+        else flowVisible = entry.isIntersecting;
+      }
       updateMotion();
     }, { rootMargin: `-${document.querySelector('.site-header').offsetHeight}px 0px 0px` });
+    observer.observe(workflow);
     if (location.hash) {
-      // Land on the bookmark before deciding whether to load the panorama.
+      // Land on the bookmark before deciding whether to load the 3D scene.
       root.style.scrollBehavior = 'auto';
       window.addEventListener('pageshow', () => requestAnimationFrame(() => {
         root.style.scrollBehavior = '';

@@ -2,18 +2,12 @@
 <article class="project" id="{{ project.id }}" tabindex="-1" aria-labelledby="{{ project.id }}-title">
   <div class="project-title">
     <h3 id="{{ project.id }}-title">{{ project.name }}</h3>
-    <span>{{ project.field }}</span>
+    <span>{{ project.field }} · {{ project.source }}</span>
   </div>
   {% include preview.html name=project.id art=project sizes="(max-width: 760px) calc(88vw - 34px), (max-width: 1280px) 50vw, 640px" %}
-  <p>{{ project.description }}</p>
+  <p>{{ project.description }}{% if project.id == 'kelheim' %} <a href="{% post_url 2026-12-14-from-german-pdf-to-interactive-catalog %}">Read the story</a>{% endif %}</p>
   <div class="project-action">
-    {% if project.id == 'kelheim' %}
-      <a class="text-link" tabindex="0" href="{% post_url 2026-12-14-from-german-pdf-to-interactive-catalog %}">{{ project.action }} {% include icon.html name="next" %}</a>
-    {% elsif project.url %}
-      <a class="text-link" tabindex="0" href="{{ project.url }}">{{ project.action }} {% include icon.html name="external" %}</a>
-    {% else %}
-      <a class="text-link" tabindex="0" href="mailto:{{ person.email }}?subject=About%20{{ project.name | url_encode | replace: '+', '%20' }}">{{ project.action }} <span class="sr-only">by email</span>{% include icon.html name="external" %}</a>
-    {% endif %}
+    <a class="text-link" tabindex="0" href="{{ project.url }}">{{ project.action }} {% include icon.html name="external" %}</a>
     <span>{{ project.tools }}</span>
   </div>
 </article>
