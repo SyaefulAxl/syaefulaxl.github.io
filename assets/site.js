@@ -202,18 +202,14 @@
   }
 
   const pointerEffects = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-  for (const item of document.querySelectorAll('.hero .btn, .preview, .workflow')) {
+  for (const item of document.querySelectorAll('.hero .btn, .preview')) {
     item.addEventListener('pointermove', event => {
       if (!pointerEffects.matches || event.pointerType === 'touch') return;
       const rect = item.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width;
       const y = (event.clientY - rect.top) / rect.height;
       const style = item.style;
-      if (item.classList.contains('workflow')) {
-        if (!item.classList.contains('running')) return;
-        style.setProperty('--pitch', `${(0.5 - y) * 8}deg`);
-        style.setProperty('--turn', `${(x - 0.5) * 10}deg`);
-      } else if (item.classList.contains('preview')) {
+      if (item.classList.contains('preview')) {
         style.setProperty('--x', `${x * 100}%`);
         style.setProperty('--y', `${y * 100}%`);
         style.setProperty('--rx', `${(0.5 - y) * 4}deg`);
@@ -224,16 +220,15 @@
       }
     });
     item.addEventListener('pointerleave', () => {
-      for (const key of ['mx', 'my', 'rx', 'ry', 'x', 'y', 'pitch', 'turn']) item.style.removeProperty(`--${key}`);
+      for (const key of ['mx', 'my', 'rx', 'ry', 'x', 'y']) item.style.removeProperty(`--${key}`);
     });
   }
 
   const landscape = document.getElementById('landscape');
   if (landscape && 'IntersectionObserver' in window) {
-    const workflow = document.getElementById('workflow');
-    const machine = workflow.querySelector('.machine');
-    const flowMotion = document.getElementById('flow-motion');
     const motion = document.getElementById('motion');
+    const tools = motion.parentElement;
+    const controls = document.getElementById('controls');
     const view = document.getElementById('landscape-view');
     const slot = landscape.parentElement;
     const explore = document.getElementById('explore');
@@ -243,9 +238,8 @@
     const slow = document.getElementById('slow');
     const stage = landscape.querySelector('.stage');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const visible = new Set();
-    let session, render, playFlow, playScene;
-    let suspended = false;
+    let session, render, playScene;
+    let visible = false, suspended = false;
     let retry = 0;
 
     function wantsScene() {
@@ -303,53 +297,45 @@
 
     updateMotion = () => {
       const active = !suspended && !document.hidden;
-      const inline = active && !document.querySelector('dialog[open]');
-      const flow = playFlow ?? !reduced.matches;
       const scene = wantsScene();
-      const onScreen = (inline && visible.has(stage)) || (active && view.open);
-      workflow.classList.toggle('animated', flow || !reduced.matches);
-      workflow.classList.toggle('running', flow && inline && visible.has(machine));
-      flowMotion.toggleAttribute('data-paused', !flow);
-      flowMotion.dataset.tip = flow ? 'Pause automation' : 'Play automation';
-      flowMotion.setAttribute('aria-label', flowMotion.dataset.tip);
-      motion.textContent = !unavailable.hidden ? 'Retry' : scene ? 'Pause' : 'Play';
-      if (render) render(onScreen, scene);
+      const onScreen = active && (view.open || (visible && !document.querySelector('dialog[open]')));
+      const action = !unavailable.hidden ? 'Retry' : scene ? 'Pause' : 'Play';
+      motion.querySelector('span').textContent = action;
+      motion.setAttribute('aria-label', `${action} animation`);
+      motion.toggleAttribute('data-paused', !scene);
+      if (render) render(onScreen, scene, view.open);
       else if (onScreen && scene) {
         if (!session) load();
       } else if (session) dispose();
     };
 
     const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target);
-        else visible.delete(entry.target);
-      }
+      visible = entries[entries.length - 1].isIntersecting;
       updateMotion();
-    });
-    observer.observe(machine);
-    observer.observe(stage);
-    flowMotion.hidden = document.getElementById('controls').hidden = false;
-    flowMotion.addEventListener('click', () => {
-      playFlow = flowMotion.hasAttribute('data-paused');
-      updateMotion();
-    });
+    }, { rootMargin: `-${document.querySelector('.site-header').offsetHeight}px 0px 0px` });
+    if (location.hash) {
+      // Land on the bookmark before deciding whether to load the panorama.
+      root.style.scrollBehavior = 'auto';
+      window.addEventListener('pageshow', () => requestAnimationFrame(() => {
+        root.style.scrollBehavior = '';
+        observer.observe(slot);
+      }), { once: true });
+    } else observer.observe(slot);
+    tools.hidden = false;
     motion.addEventListener('click', () => {
       playScene = !wantsScene();
       unavailable.hidden = slow.hidden = true;
       updateMotion();
     });
     reduced.addEventListener('change', () => {
-      if (reduced.matches) {
-        if (playScene) playScene = undefined;
-        if (playFlow) playFlow = undefined;
-      }
+      if (reduced.matches && playScene) playScene = undefined;
       updateMotion();
     });
     if (dialogs) {
       explore.hidden = false;
       explore.addEventListener('click', () => {
-        slot.style.height = `${slot.offsetHeight}px`;
         explore.focus({ preventScroll: true });
+        controls.append(motion);
         view.append(landscape);
         view.showModal();
         updateMotion();
@@ -357,7 +343,7 @@
       view.addEventListener('close', () => {
         if (view.open) return;
         slot.append(landscape);
-        slot.style.height = '';
+        tools.prepend(motion);
       });
       for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', updateMotion);
     }

@@ -4,87 +4,39 @@ title: Syaeful Aziz Zulkifli — IT Manager | AI Automation & Business Platforms
 description: I build AI tools for sales and operations, from WhatsApp follow-ups to searchable equipment catalogs. Based in Bandung, Indonesia, and open to remote work.
 ---
 {% assign person = site.data.person %}
-<div class="wrap">
-  <header class="hero">
-    <div class="intro">
-      <p class="availability"><span class="dot"></span>Open to remote work</p>
-      <span class="hello">hello, there</span>
-      <h1>I’m <span class="accent">Syaef</span></h1>
-      <p class="lead">I’m an <strong>{{ person.role }}</strong> in <a href="#bandung" tabindex="0" aria-label="Bandung in 3D" data-tip="View Bandung in 3D">Bandung</a>. I use AI to automate WhatsApp follow-ups and turn PDFs into searchable catalogs.</p>
-      <div class="actions">
-        <a class="btn primary" tabindex="0" href="{{ person.chat }}" aria-label="Let’s talk on WhatsApp">Let’s talk {% include icon.html name="external" %}</a>
-        <a class="btn" tabindex="0" href="#projects">View projects {% include icon.html name="down" %}</a>
-      </div>
-      <div class="social">
-        <a href="{{ person.github }}" tabindex="0" aria-label="GitHub" data-tip="GitHub">{% include icon.html name="github" %}</a>
-        <a href="{{ person.linkedin }}" tabindex="0" aria-label="LinkedIn" data-tip="LinkedIn">{% include icon.html name="linkedin" %}</a>
-        <a href="{{ person.linktree }}" tabindex="0" aria-label="Linktree" data-tip="Linktree">{% include icon.html name="linktree" %}</a>
-        <a href="mailto:{{ person.email }}" tabindex="0" aria-label="Email" data-tip="Email">{% include icon.html name="email" %}</a>
-        <a href="{{ person.chat }}" tabindex="0" aria-label="WhatsApp" data-tip="WhatsApp">{% include icon.html name="whatsapp" %}</a>
-      </div>
-    </div>
-    {% include workflow.html %}
-  </header>
-
-  <div class="marquee" aria-hidden="true">
-    {% capture skills %}<span>WhatsApp CRM <i></i> AI automation <i></i> RAG <i></i> ERP platforms <i></i> IT operations <i></i> </span>{% endcapture %}
-    <div>{{ skills }}{{ skills }}{{ skills }}</div>
+<header class="hero" id="bandung" tabindex="-1">
+  <div class="scenery" id="landscape-slot">
+    {% include landscape.html %}
   </div>
-
-  <section id="services" aria-labelledby="services-title">
-    <h2 id="services-title">How I <span class="accent">work</span></h2>
-    <p class="lead">I start with a task your team repeats every day. Then I design the tools, build the software and keep it running.</p>
-    <div class="services">
-      <details name="work">
-        <summary>
-          {% include image.html name="automate" decorative=true %}
-          <span>Automate</span>
-          <small>Turn messages and documents into records your team can search.</small>
-        </summary>
-        <p>I use n8n and AI agents to extract details from documents and route sales messages to the right person.</p>
-        <a class="text-link" tabindex="0" href="{% post_url 2026-12-14-from-german-pdf-to-interactive-catalog %}">Try a catalog filter {% include icon.html name="next" %}</a>
-      </details>
-      <details name="work">
-        <summary>
-          {% include image.html name="build" decorative=true %}
-          <span>Build</span>
-          <small>Design CRM and ERP tools around how sales and operations teams work.</small>
-        </summary>
-        <p>For ALICE v2, I moved the STNG foundation to Rust to reduce memory use.</p>
-        <a class="text-link" tabindex="0" href="#stng">See STNG ERP {% include icon.html name="next" %}</a>
-      </details>
-      <details name="work">
-        <summary>
-          {% include image.html name="operate" decorative=true %}
-          <span>Operate</span>
-          <small>Keep networks, servers and business applications running across countries.</small>
-        </summary>
-        <p>I manage security, vendor relationships and IT budgets from Bandung, with on-site experience in India and Thailand.</p>
-        <a class="text-link" tabindex="0" href="{{ '/about/#operations' | relative_url }}">Read about IT operations {% include icon.html name="next" %}</a>
-      </details>
+  <div class="wrap">
+    <div class="intro">
+      <p class="availability">
+        <img src="/assets/images/syaef-112.webp" alt="" width="44" height="44">
+        {{ person.role }} <span class="dot"></span> Open to remote work
+      </p>
+      <h1>I’m Syaef<span>.</span></h1>
+      <p class="lead">I build AI tools for sales and operations, from WhatsApp follow-ups to searchable equipment catalogs.</p>
+      <div class="actions">
+        <a class="btn primary" tabindex="0" href="#projects">View projects {% include icon.html name="down" %}</a>
+        <a class="btn" tabindex="0" href="{{ person.chat }}" aria-label="Let’s talk on WhatsApp">Let’s talk {% include icon.html name="external" %}</a>
+      </div>
     </div>
-  </section>
-
-  <section class="section" aria-labelledby="posts-title">
-    <div class="section-heading">
-      <h2 id="posts-title">Featured <span class="accent">Posts</span></h2>
-      <a class="text-link" tabindex="0" href="{{ '/blog/' | relative_url }}">All posts {% include icon.html name="next" %}</a>
+    <div class="horizon">
+      <span id="bandung-title">{% include icon.html name="pin" %} Bandung, Indonesia</span>
+      <div class="scene-tools" hidden>
+        <button id="motion" type="button" aria-controls="landscape" aria-label="Pause animation">
+          {% include icon.html name="pause" %}{% include icon.html name="play" %}<span>Pause</span>
+        </button>
+        <button id="explore" type="button" aria-haspopup="dialog" aria-controls="landscape-view" aria-label="Expand landscape" data-tip="Expand landscape" hidden>{% include icon.html name="expand" %}</button>
+      </div>
     </div>
-    {% include posts.html limit=3 %}
-  </section>
+  </div>
+</header>
 
-  <section class="section journey" id="career" aria-labelledby="career-title">
-    <div>
-      <h2 id="career-title">Retro</h2>
-      <p class="lead">I got my start with a Samba server at school. A few chapters from my 15 years in IT took me from Bandung to India and Thailand.</p>
-      <a class="text-link" tabindex="0" href="{{ '/about/#experience' | relative_url }}">My career timeline {% include icon.html name="next" %}</a>
-    </div>
-    {% include timeline.html %}
-  </section>
-
+<div class="wrap">
   <section id="projects" aria-labelledby="projects-title" tabindex="-1">
     <div class="section-heading">
-      <h2 id="projects-title">Featured <span class="accent">Projects</span></h2>
+      <h2 id="projects-title">Selected projects</h2>
       <a class="text-link" tabindex="0" href="{{ '/album/' | relative_url }}">View album {% include icon.html name="next" %}</a>
     </div>
     <p class="caption">Interface illustrations use sample data.</p>
@@ -94,11 +46,60 @@ description: I build AI tools for sales and operations, from WhatsApp follow-ups
     <a class="text-link repo" tabindex="0" href="{{ person.github }}">More on GitHub {% include icon.html name="external" %}</a>
   </section>
 
+  <section class="section" id="services" aria-labelledby="services-title">
+    <div>
+      <h2 id="services-title">How I work</h2>
+      <p class="lead">I start with the task your team does every day. I design the interface and database, build the software and support it after launch.</p>
+      {% include workflow.html %}
+    </div>
+    <div class="services">
+      <details name="work" open>
+        <summary>Automate</summary>
+        <p>I use n8n and AI agents to turn messages and documents into records your team can search. A WhatsApp conversation can become a follow-up for a salesperson.</p>
+        <a class="text-link" tabindex="0" href="{% post_url 2026-12-14-from-german-pdf-to-interactive-catalog %}">Try a catalog filter {% include icon.html name="next" %}</a>
+      </details>
+      <details name="work">
+        <summary>Build</summary>
+        <p>I build CRM and ERP tools around the way sales and operations teams handle requests. For ALICE v2, I moved the STNG foundation to Rust to reduce memory use.</p>
+        <a class="text-link" tabindex="0" href="#stng">See STNG ERP {% include icon.html name="next" %}</a>
+      </details>
+      <details name="work">
+        <summary>Operate</summary>
+        <p>I manage infrastructure, security, vendors and budgets for teams working across countries.</p>
+        <a class="text-link" tabindex="0" href="{{ '/about/#operations' | relative_url }}">Read about IT operations {% include icon.html name="next" %}</a>
+      </details>
+    </div>
+  </section>
+  <div class="marquee" aria-hidden="true">
+    {% capture skills %}<span>WhatsApp CRM <i></i> AI automation <i></i> RAG <i></i> ERP platforms <i></i> IT operations <i></i> </span>{% endcapture %}
+    <div>{{ skills }}{{ skills }}{{ skills }}</div>
+  </div>
+
   <figure class="feedback" id="feedback">
-    <h2>Some good words</h2>
     <blockquote>Recognised as a major help to the business — the WhatsApp CRM platform changed how our teams follow up customers, because conversations that used to be scattered are finally visible in one place.</blockquote>
     <figcaption><strong>Mr. Thaker</strong> · Investor / Commissioner, Texcoms · On ALICE</figcaption>
   </figure>
 
-  {% include landscape.html %}
+  <section class="section" aria-labelledby="posts-title">
+    <div class="section-heading">
+      <h2 id="posts-title">Field notes</h2>
+      <a class="text-link" tabindex="0" href="{{ '/blog/' | relative_url }}">All posts {% include icon.html name="next" %}</a>
+    </div>
+    {% include posts.html limit=3 %}
+  </section>
+
+  <section class="section journey" id="career" aria-labelledby="career-title">
+    <div>
+      <h2 id="career-title">15 years in IT</h2>
+      <p class="lead">I started with a Samba server at school and a network access portal in college. Today I manage IT in Bandung and build tools for teams across borders.</p>
+      <a class="text-link" tabindex="0" href="{{ '/about/#experience' | relative_url }}">My career timeline {% include icon.html name="next" %}</a>
+    </div>
+    {% include timeline.html %}
+  </section>
 </div>
+<dialog id="landscape-view" aria-labelledby="landscape-title">
+  <div class="dialog-bar">
+    <h2 id="landscape-title">Bandung highlands</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close landscape" autofocus>{% include icon.html name="close" %}</button>
+  </div>
+</dialog>

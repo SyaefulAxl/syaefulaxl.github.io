@@ -12,7 +12,7 @@ cover_alt: Messages, workflow nodes and charts linked to a dashboard.
   <p class="lead">These interface concepts use sample data. Enlarge an image or follow its caption to the project or story.</p>
 </header>
 <div class="gallery">
-  {% assign album_sizes = '(max-width: 620px) 94vw, (max-width: 960px) 45vw, (max-width: 1280px) 50vw, 640px' %}
+  {% assign album_sizes = '(max-width: 620px) 94vw, (max-width: 960px) 45vw, 392px' %}
   {% for project in site.data.projects %}
     {% assign load = 'lazy' %}
     {% if forloop.first %}{% assign load = 'eager' %}{% endif %}

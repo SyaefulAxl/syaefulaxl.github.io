@@ -56,11 +56,11 @@ function terrain(rock) {
   }));
 }
 
-function sky(clouds, time, aspect, heading) {
+function sky(clouds, time, aspect, heading, pitch, crop) {
   const material = new THREE.ShaderMaterial({
     depthWrite: false,
     depthTest: false,
-    uniforms: { clouds: { value: clouds }, time, aspect, heading },
+    uniforms: { clouds: { value: clouds }, time, aspect, heading, pitch, crop },
     vertexShader: `
       varying vec2 screen;
       void main() {
@@ -69,10 +69,29 @@ function sky(clouds, time, aspect, heading) {
       }`,
     fragmentShader: `
       uniform highp sampler3D clouds;
-      uniform float time, aspect, heading;
+      uniform float time, aspect, heading, pitch;
+      uniform vec4 crop;
       varying vec2 screen;
       void main() {
-        vec3 ray = normalize(vec3(screen.x * .445 * aspect - heading * .13, screen.y * .445 - .10, -1.));
+        // The hero already has a sun and mountains. Only add moving light and mist.
+        if (crop.z > 0.) {
+          vec2 uv = crop.xy + (.5 + screen * vec2(.5,-.5)) * crop.zw;
+          vec2 sun = (uv - vec2(.746,.367)) * vec2(1.778,1.);
+          float glow = exp(-dot(sun,sun)*14.);
+          float mist = 0.;
+          if (glow > .01) {
+            vec3 ray = vec3(sun * vec2(.42,.9), 1.);
+            for (int i = 0; i < 5; i++) {
+              vec3 p = ray * (.55 + float(i)*.27);
+              p.xy += vec2(time*.010 - heading*.014, pitch*.008);
+              mist += smoothstep(.34,.8,texture(clouds,p).r)*.2;
+            }
+          }
+          float bank = exp(-pow(abs(sun.y - .13)*12.,2.));
+          gl_FragColor = vec4(vec3(1.,.80,.65) * glow * mist * (.12 + .24*bank) * smoothstep(0.,1.,time), 1.);
+          return;
+        }
+        vec3 ray = normalize(vec3(screen.x * .445 * aspect - heading * .13, screen.y * .445 - .10 - pitch*.045, -1.));
         vec3 sun = normalize(vec3(.08, .069, -1.));
         float mu = max(dot(ray, sun), 0.);
         // Rayleigh and forward Mie scattering near the horizon.
@@ -110,7 +129,7 @@ function sky(clouds, time, aspect, heading) {
   return plane;
 }
 
-function traffic(time) {
+function traffic(time, crop) {
   const geometry = new THREE.BufferGeometry();
   const seeds = [];
   // Each particle has six fading exposure samples along its motion on the GPU.
@@ -119,12 +138,35 @@ function traffic(time) {
   }
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(seeds, 3));
   const material = new THREE.ShaderMaterial({
-    uniforms: { time }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { time, crop }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `
       uniform float time;
+      uniform vec4 crop;
       varying float intensity;
+      // Control points from the light trails in the original 2560 × 1440 artwork.
+      const vec2 road[15] = vec2[15](
+        vec2(.737,.586), vec2(.760,.594), vec2(.749,.608), vec2(.699,.627), vec2(.690,.645),
+        vec2(.724,.660), vec2(.793,.674), vec2(.821,.691), vec2(.810,.710), vec2(.760,.738),
+        vec2(.728,.774), vec2(.753,.815), vec2(.867,.866), vec2(.930,.924), vec2(.869,1.06)
+      );
+      vec2 onRoad(float t) {
+        int i = int(t);
+        float f = fract(t);
+        vec2 a = road[i], b = road[i+1];
+        vec2 s = .5*(b - road[max(0,i-1)]), e = .5*(road[i+2] - a);
+        return mix(a,b,smoothstep(0.,1.,f)) + f*(1.-f)*mix(s,-e,f);
+      }
       void main() {
         float lane = position.y;
+        if (crop.z > 0.) {
+          float u = fract(position.x * 16. + (time - position.z*.22) * (.052 + lane*.008));
+          vec2 p = onRoad(u*12.35) + vec2(lane*.003, lane*.0018)*u;
+          vec2 screen = (p - crop.xy)/crop.zw;
+          gl_Position = vec4(screen * vec2(2.,-2.) + vec2(-1.,1.), 0., 1.);
+          gl_PointSize = 4. + u*u*10.;
+          intensity = (1. - position.z) * smoothstep(0.,.12,u) * (1. - smoothstep(.93,1.,u)) * smoothstep(0.,1.,time);
+          return;
+        }
         float d = 2. + 34. * fract(position.x + (time - position.z*.16) * (.055 + lane*.006));
         float bend = sin(log(1. + d)*5.8 + .9) * (.65 + .064*d);
         vec3 p = vec3(bend + lane*.23, .05 + .07*sin(position.x*84.), 7. - d);
@@ -155,11 +197,16 @@ export function start(stage, signal, fallback, pauseSlowScene, ready) {
   const camera = new THREE.PerspectiveCamera(48, 1, .1, 80);
   const slider = document.getElementById('viewpoint');
   const fps = document.getElementById('fps');
+  const hero = document.getElementById('bandung');
+  const poster = stage.querySelector('img');
   const time = { value: 0 }, aspect = { value: 1 }, heading = { value: 0 };
+  const pitch = { value: 0 }, crop = { value: new Float32Array(4) };
   const { clouds, rock } = textures();
-  const resize = new ResizeObserver(size);
+  const resize = new ResizeObserver(() => size());
   let frame = 0, previous = 0, frames = 0, sample = 0;
   let visible = false, playing = false, slowSamples = 0;
+  let expanded = false, hills;
+  let targetX = 0, targetY = 0, panX = 0, panY = 0;
   signal.addEventListener('abort', () => {
     cancelAnimationFrame(frame);
     resize.disconnect();
@@ -172,22 +219,35 @@ export function start(stage, signal, fallback, pauseSlowScene, ready) {
     renderer.dispose();
     if (!context.isContextLost()) renderer.forceContextLoss();
     canvas.remove();
+    stage.style.transform = '';
   }, { once: true });
   canvas.addEventListener('webglcontextlost', fallback, { signal });
   renderer.debug.onShaderError = () => { throw new Error('Landscape shader failed'); };
   scene.fog = new THREE.FogExp2(0xf5b980, .038);
   const sunlight = new THREE.DirectionalLight(0xffca88, 3.6);
   sunlight.position.set(4, 5, -12);
-  scene.add(sky(clouds, time, aspect, heading), terrain(rock), sunlight, new THREE.HemisphereLight(0xb6cce7, 0x402b24, 1.1));
+  scene.add(sky(clouds, time, aspect, heading, pitch, crop), sunlight, new THREE.HemisphereLight(0xb6cce7, 0x402b24, 1.1));
   ready(1);
-  scene.add(traffic(time));
+  const lights = traffic(time, crop);
+  scene.add(lights);
 
   function draw() {
     if (!visible || signal.aborted || document.hidden) return;
-    const x = slider.valueAsNumber / 100 + .11 * Math.sin(time.value * .25);
+    const x = .14 * Math.sin(time.value * .32) - panX * .86 + (expanded ? slider.valueAsNumber / 100 : 0);
+    const y = .10 * Math.sin(time.value * .38) - panY * .88;
     heading.value = x;
-    camera.position.set(x * 2.15, 3.12, 7);
-    camera.lookAt(0, 1.45, -9);
+    pitch.value = y;
+    if (expanded) {
+      camera.position.set(x * 2.15, 3.12 + y * .42, 7);
+      camera.lookAt(0, 1.45 - y * .3, -9);
+    } else {
+      // Ease in from the still frame. The near road moves farther than the skyline.
+      const t = Math.min(1, time.value / 1.25);
+      const ease = t * t * (3 - 2 * t);
+      const zoom = 1 + .045 * ease;
+      const shear = x * aspect.value * .01 * ease;
+      stage.style.transform = `translate3d(${x * 1.7 * ease}%,${y * 1.8 * ease}%,0) matrix(${zoom},0,${shear},${zoom},0,0)`;
+    }
     try {
       renderer.render(scene, camera);
     } catch {
@@ -199,7 +259,11 @@ export function start(stage, signal, fallback, pauseSlowScene, ready) {
     const elapsed = now - previous;
     if (elapsed >= 1000 / 30 - .1) {
       previous = now;
-      time.value += Math.min(100, elapsed) / 1000;
+      const dt = Math.min(100, elapsed) / 1000;
+      const ease = 1 - Math.exp(-6 * dt);
+      panX += (targetX - panX) * ease;
+      panY += (targetY - panY) * ease;
+      time.value += dt;
       draw();
       frames++;
       if (now - sample >= 1000) {
@@ -213,42 +277,70 @@ export function start(stage, signal, fallback, pauseSlowScene, ready) {
     }
     if (playing && !signal.aborted) frame = requestAnimationFrame(tick);
   }
-  function sync(onScreen, play) {
-    if (visible === onScreen && playing === (onScreen && play)) return;
+  function sync(onScreen, play, inDialog) {
+    const switched = expanded !== inDialog;
+    if (!switched && visible === onScreen && playing === (onScreen && play)) return;
+    expanded = inDialog;
     visible = onScreen;
     playing = visible && play;
     cancelAnimationFrame(frame);
     fps.textContent = '';
+    resetPointer();
     if (!visible || signal.aborted) return;
-    size();
+    size(switched);
     previous = sample = performance.now();
     frames = slowSamples = 0;
     if (playing && !signal.aborted) frame = requestAnimationFrame(tick);
   }
-  function size() {
+  function size(force = false) {
     if (!visible || signal.aborted) return;
     const width = stage.clientWidth, height = stage.clientHeight;
     if (!width || !height) return;
     const budget = width < 680 ? 230400 : 460800;
     const scale = Math.min(devicePixelRatio, 1.5, Math.sqrt(budget / (width * height)));
     const w = Math.floor(width * scale), h = Math.floor(height * scale);
-    if (canvas.width === w && canvas.height === h && aspect.value === width / height) return;
+    if (!force && canvas.width === w && canvas.height === h && aspect.value === width / height) return;
+    if (expanded) {
+      if (!hills) {
+        hills = terrain(rock);
+        scene.add(hills);
+      }
+      stage.style.transform = '';
+      crop.value.fill(0);
+    } else {
+      // Invert object-fit: cover, including the mobile crop of the same source image.
+      const mobile = matchMedia('(max-width: 680px)').matches;
+      const [left, top, iw, ih] = mobile ? [1296, 64, 1200, 1320] : [0, 0, 2560, 1440];
+      const zoom = Math.max(width / iw, height / ih);
+      const [x, y] = getComputedStyle(poster).objectPosition.split(' ').map(parseFloat);
+      crop.value.set([
+        (left + (iw - width / zoom) * x / 100) / 2560,
+        (top + (ih - height / zoom) * y / 100) / 1440,
+        width / zoom / 2560, height / zoom / 1440
+      ]);
+    }
+    if (hills) hills.visible = expanded;
+    // Use 20 of the 320 lights in the hero, each with six exposure samples.
+    lights.geometry.setDrawRange(0, expanded ? Infinity : 20 * 6);
     renderer.setSize(w, h, false);
     camera.aspect = aspect.value = width / height;
     camera.updateProjectionMatrix();
     draw();
   }
   slider.addEventListener('input', () => { if (!playing) draw(); }, { signal });
-  let origin;
-  canvas.addEventListener('pointerdown', event => {
-    canvas.setPointerCapture(event.pointerId);
-    origin = event.clientX + slider.valueAsNumber * canvas.clientWidth / 200;
-  }, { signal });
-  canvas.addEventListener('pointermove', event => {
-    if (!canvas.hasPointerCapture(event.pointerId)) return;
-    slider.value = (origin - event.clientX) * 200 / canvas.clientWidth;
-    if (!playing) draw();
-  }, { signal });
+  function resetPointer() { targetX = targetY = 0; }
+  function follow(event) {
+    if (!playing || event.buttons || event.pointerType === 'touch') return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    targetX = 2 * (event.clientX - rect.left) / rect.width - 1;
+    targetY = 2 * (event.clientY - rect.top) / rect.height - 1;
+  }
+  // The hero receives hover over both the artwork and its links. Touch can scroll freely.
+  for (const surface of [hero, stage]) {
+    surface.addEventListener('pointermove', follow, { signal, passive: true });
+    surface.addEventListener('pointerleave', resetPointer, { signal });
+  }
+  window.addEventListener('blur', resetPointer, { signal });
   stage.append(canvas);
   resize.observe(stage);
   ready(2);

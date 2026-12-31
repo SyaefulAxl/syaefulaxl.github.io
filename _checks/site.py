@@ -101,17 +101,20 @@ def check(root):
                 if sum("data-title" in tag for tag in doc.tags["a"]) != expected:
                     problems.append(f"{url}: expected {expected} illustration previews")
             if url == "/":
-                order = ["workflow", "services", "posts-title", "career", "projects", "feedback", "bandung"]
-                required.update(order + ["alice", "kelheim", "stng", "texiq", "flow-motion",
-                                         "landscape", "landscape-view", "viewpoint", "motion", "explore"])
+                order = ["bandung", "landscape", "projects", "services", "workflow", "feedback", "posts-title", "career"]
+                required.update(order + ["alice", "kelheim", "stng", "texiq", "landscape-slot",
+                                         "landscape-view", "viewpoint", "motion", "explore"])
                 if [item for item in doc.ids if item in order] != order:
                     problems.append("/: portfolio sections missing or out of order")
-                for target in ("#projects", "#bandung"):
-                    if not any(link.get("href") == target for link in doc.tags["a"]):
-                        problems.append(f"/: missing shortcut to {target}")
+                if not any(tag.get("id") == "bandung" and "hero" in tag.get("class", "").split()
+                           for tag in doc.tags["header"]):
+                    problems.append("/: missing Bandung hero")
+                if not any(link.get("href") == "#projects" for link in doc.tags["a"]):
+                    problems.append("/: missing shortcut to #projects")
                 if not any(tag.get("id") == "landscape" and tag.get("data-module") for tag in doc.tags["div"]):
                     problems.append("/: missing inline landscape module")
-                if not any("bandung-" in img.get("src", "") for img in doc.tags["img"]):
+                if not any("bandung-" in img.get("src", "") and img.get("fetchpriority") == "high"
+                           for img in doc.tags["img"]):
                     problems.append("/: missing landscape fallback")
             if required.difference(doc.ids):
                 problems.append(f"{url}: missing {sorted(required.difference(doc.ids))}")

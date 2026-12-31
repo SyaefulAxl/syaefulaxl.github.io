@@ -1,37 +1,19 @@
-<section class="section bandung" id="bandung" aria-labelledby="bandung-title" tabindex="-1">
-  <div>
-    <p class="eyebrow">{% include icon.html name="pin" %} Bandung, Indonesia · UTC+7</p>
-    <h2 id="bandung-title">My home base</h2>
-    <p>I work from Bandung with teams across time zones. This is my 3D take on sunrise in the surrounding hills.</p>
-    <div class="actions">
-      <a class="btn primary" href="{{ person.chat }}">Let’s talk {% include icon.html name="external" %}</a>
-      <button class="btn" id="explore" type="button" aria-haspopup="dialog" aria-controls="landscape-view" hidden>Expand view {% include icon.html name="expand" %}</button>
+<div id="landscape" data-module="{{ '/assets/landscape.js' | relative_url }}?v={{ site.time | date: '%s' }}">
+  <div class="stage" role="img" aria-label="Sunrise over misty hills inspired by Bandung, with light trails winding through the valley.">
+    <picture>
+      <source media="(max-width: 680px)" srcset="/assets/images/pass-480.webp 480w, /assets/images/pass-960.webp 960w">
+      <img src="/assets/images/bandung-1536.webp" srcset="/assets/images/bandung-960.webp 960w, /assets/images/bandung-1536.webp 1536w, /assets/images/bandung-2304.webp 2304w" width="2304" height="1296" alt="" fetchpriority="high">
+    </picture>
+  </div>
+  <div class="hud">
+    <ol id="checklist" aria-label="Loading landscape" hidden>
+      <li>3D engine</li><li>Terrain and clouds</li><li>Light trails</li>
+    </ol>
+    <p id="unavailable" role="status" hidden>3D is unavailable. Showing the still illustration.</p>
+    <p id="slow" role="status" hidden>Paused to keep the page responsive. Select Play to resume.</p>
+    <div id="controls">
+      <label>Viewpoint <input id="viewpoint" type="range" min="-100" max="100" step="5" value="0" disabled></label>
+      <span id="fps" aria-hidden="true"></span>
     </div>
   </div>
-  <div id="landscape-slot">
-    <div id="landscape" data-module="{{ '/assets/landscape.js' | relative_url }}?v={{ site.time | date: '%s' }}">
-      <div class="stage" role="img" aria-label="A landscape inspired by Bandung at dawn, with light trails winding between misty mountain ridges.">
-        <picture class="scenery">
-          <source media="(max-width: 480px)" srcset="/assets/images/pass-480.webp 480w, /assets/images/pass-960.webp 960w">
-          <img src="/assets/images/bandung-960.webp" srcset="/assets/images/bandung-960.webp 960w, /assets/images/bandung-1536.webp 1536w, /assets/images/bandung-2304.webp 2304w" sizes="(max-width: 840px) 90vw, 640px" width="2304" height="1296" alt="" loading="lazy">
-        </picture>
-      </div>
-      <ol id="checklist" aria-label="Loading landscape" aria-live="polite" hidden>
-        <li>3D engine</li><li>Terrain and clouds</li><li>Light trails</li>
-      </ol>
-      <div id="controls" hidden>
-        <label>Viewpoint <input id="viewpoint" type="range" min="-100" max="100" value="0" step="5" disabled></label>
-        <span id="fps" aria-hidden="true"></span>
-        <button type="button" id="motion" class="btn">Play</button>
-      </div>
-      <p id="unavailable" role="status" hidden>3D is unavailable. Showing the still illustration.</p>
-      <p id="slow" role="status" hidden>Paused to keep the page responsive. Select Play to resume.</p>
-    </div>
-  </div>
-</section>
-<dialog id="landscape-view" aria-labelledby="landscape-title">
-  <div class="dialog-bar">
-    <h2 id="landscape-title">Bandung highlands</h2>
-    <button type="button" class="icon-btn" data-close aria-label="Close landscape" autofocus>{% include icon.html name="close" %}</button>
-  </div>
-</dialog>
+</div>
