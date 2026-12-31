@@ -589,8 +589,8 @@ dialog::backdrop { background: rgb(5 9 13 / 78%); }
     }
     .project:nth-child(even), .gallery figure:nth-child(3n+2) { animation-range-end: entry 30%; }
     .gallery figure:nth-child(3n) { animation-range-end: entry 37%; }
-    /* A pointer press must not move the link before release. */
-    :is(.project, .post-item, .gallery figure):is(:has(:focus-visible), :target) { animation: none; }
+    /* Keep fragment targets still, and let pointer clicks finish before moving a link. */
+    :is(.project, .post-item, .gallery figure, .feedback):is(:has(:focus-visible), :target) { animation: none; }
     @keyframes reveal { from { transform: translateY(20px); } }
     .year {
       stroke-dasharray: 490;
